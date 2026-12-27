@@ -15,29 +15,38 @@ A bouldering and fitness progression tracker: an ASP.NET Core API, a React web a
 | Mobile | React Native, Expo Router, SQLite |
 | Tooling | npm workspaces, OpenAPI client generation, Docker, GitHub Actions |
 
+## Screenshots
+
+| Dashboard | Session |
+|---|---|
+| ![Dashboard with the weekly streak, send rate and a chart of sends by grade](docs/screenshots/dashboard.jpg) | ![One climbing session with its climbs, grades and attempts](docs/screenshots/session.jpg) |
+| **Problems by wall** | **Gym admin** |
+| ![Boulder problems of a gym, grouped by wall](docs/screenshots/problems.jpg) | ![Admin page to manage walls and problems and print QR labels](docs/screenshots/admin.jpg) |
+
+The web app with sample data.
+
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph clients[Clients]
-    web["Web app<br/>React"]
-    subgraph phone[Mobile app]
-      screens["Screens<br/>Expo Router"] <--> sqlite[("SQLite<br/>on the phone")]
-      sqlite <--> engine["Sync engine"]
-    end
+flowchart TB
+  web["Web app<br/>(React)"]
+  subgraph phone[Mobile app]
+    direction LR
+    screens["Screens<br/>(Expo Router)"] <--> sqlite[("SQLite<br/>on the phone")] <--> engine["Sync engine"]
   end
 
   subgraph api[ASP.NET Core API]
-    endpoints["Api<br/>endpoints, auth, rate limits"] --> application["Application<br/>feature services, validation"]
-    application --> domain["Domain<br/>entities and rules"]
-    infrastructure["Infrastructure<br/>EF Core, Identity, S3"] -. implements .-> application
+    direction LR
+    endpoints["<b>Api</b><br/>endpoints, sign-in,<br/>rate limits"] --> application["<b>Application</b><br/>feature services,<br/>validation"]
+    application --> domain["<b>Domain</b><br/>entities and rules"]
+    infrastructure["<b>Infrastructure</b><br/>EF Core, Identity,<br/>S3 storage"] -. implements .-> application
   end
 
-  web -->|"JSON over HTTP"| endpoints
-  engine -->|"POST /api/v1/sync"| endpoints
-  infrastructure --> db[("PostgreSQL")]
-  infrastructure --> storage[("S3-compatible<br/>storage")]
-  web -->|"photos and videos,<br/>signed URLs"| storage
+  web -->|"photos and videos<br/>through signed URLs"| storage[("S3-compatible<br/>storage")]
+  phone -->|"POST /api/v1/sync"| api
+  web -->|"JSON over HTTP"| api
+  api --> storage
+  api --> db[("PostgreSQL")]
 ```
 
 Both apps use a TypeScript client generated from the API's OpenAPI contract, plus a small shared package for grades and dates.
