@@ -29,24 +29,23 @@ The web app with sample data.
 
 ```mermaid
 flowchart TB
-  web["Web app<br/>(React)"]
   subgraph phone[Mobile app]
     direction LR
     screens["Screens<br/>(Expo Router)"] <--> sqlite[("SQLite<br/>on the phone")] <--> engine["Sync engine"]
   end
+  web["Web app<br/>(React)"]
 
   subgraph api[ASP.NET Core API]
     direction LR
-    endpoints["<b>Api</b><br/>endpoints, sign-in,<br/>rate limits"] --> application["<b>Application</b><br/>feature services,<br/>validation"]
+    endpoints["<b>Api</b><br/>endpoints, auth,<br/>rate limits"] --> application["<b>Application</b><br/>feature services,<br/>validation"]
     application --> domain["<b>Domain</b><br/>entities and rules"]
     infrastructure["<b>Infrastructure</b><br/>EF Core, Identity,<br/>S3 storage"] -. implements .-> application
   end
 
-  web -->|"photos and videos<br/>through signed URLs"| storage[("S3-compatible<br/>storage")]
   phone -->|"POST /api/v1/sync"| api
   web -->|"JSON over HTTP"| api
-  api --> storage
   api --> db[("PostgreSQL")]
+  api --> storage[("S3 storage<br/>(direct uploads)")]
 ```
 
 Both apps use a TypeScript client generated from the API's OpenAPI contract, plus a small shared package for grades and dates.
