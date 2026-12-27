@@ -179,6 +179,409 @@ namespace Allez.Infrastructure.Persistence.Migrations
                     b.ToTable("Walls");
                 });
 
+            modelBuilder.Entity("Allez.Domain.Logs.Climb", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ClientUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<short>("Grade")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid?>("ProblemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("SyncVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProblemId");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("UserId", "SyncVersion");
+
+                    b.ToTable("Climbs");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.ClimbingSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ClientUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("GymId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<long>("SyncVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GymId");
+
+                    b.HasIndex("UserId", "LocalDate");
+
+                    b.HasIndex("UserId", "SyncVersion");
+
+                    b.ToTable("ClimbingSessions");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.Exercise", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("TrackingType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Exercises");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001001"),
+                            Category = "Pull",
+                            Name = "Pull-up",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001002"),
+                            Category = "Pull",
+                            Name = "Chin-up",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001003"),
+                            Category = "Pull",
+                            Name = "Barbell row",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001004"),
+                            Category = "Pull",
+                            Name = "Dumbbell row",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001005"),
+                            Category = "Pull",
+                            Name = "Lat pulldown",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001006"),
+                            Category = "Pull",
+                            Name = "Lock-off hold",
+                            TrackingType = "WeightAndDuration"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001007"),
+                            Category = "Push",
+                            Name = "Push-up",
+                            TrackingType = "Reps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001008"),
+                            Category = "Push",
+                            Name = "Bench press",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001009"),
+                            Category = "Push",
+                            Name = "Overhead press",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001010"),
+                            Category = "Push",
+                            Name = "Dip",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001011"),
+                            Category = "Legs",
+                            Name = "Squat",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001012"),
+                            Category = "Legs",
+                            Name = "Deadlift",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001013"),
+                            Category = "Legs",
+                            Name = "Lunge",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001014"),
+                            Category = "Legs",
+                            Name = "Pistol squat",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001015"),
+                            Category = "Legs",
+                            Name = "Calf raise",
+                            TrackingType = "WeightAndReps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001016"),
+                            Category = "Core",
+                            Name = "Plank",
+                            TrackingType = "Duration"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001017"),
+                            Category = "Core",
+                            Name = "Hanging leg raise",
+                            TrackingType = "Reps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001018"),
+                            Category = "Core",
+                            Name = "Front lever hold",
+                            TrackingType = "Duration"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001019"),
+                            Category = "Core",
+                            Name = "Ab wheel rollout",
+                            TrackingType = "Reps"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001020"),
+                            Category = "Fingers",
+                            Name = "Hangboard, half crimp",
+                            TrackingType = "WeightAndDuration"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001021"),
+                            Category = "Fingers",
+                            Name = "Hangboard, open hand",
+                            TrackingType = "WeightAndDuration"
+                        },
+                        new
+                        {
+                            Id = new Guid("0198a000-0000-7000-8000-000000001022"),
+                            Category = "Fingers",
+                            Name = "Campus board ladder",
+                            TrackingType = "Reps"
+                        });
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.UserSyncState", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("LastVersion")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserSyncStates");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.Workout", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ClientUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<long>("SyncVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "LocalDate");
+
+                    b.HasIndex("UserId", "SyncVersion");
+
+                    b.ToTable("Workouts");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.WorkoutSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ClientUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ExerciseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Reps")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Rpe")
+                        .HasPrecision(3, 1)
+                        .HasColumnType("numeric(3,1)");
+
+                    b.Property<long>("SyncVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<Guid>("WorkoutId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("WorkoutId");
+
+                    b.HasIndex("UserId", "SyncVersion");
+
+                    b.ToTable("WorkoutSets");
+                });
+
             modelBuilder.Entity("Allez.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -437,6 +840,89 @@ namespace Allez.Infrastructure.Persistence.Migrations
                     b.Navigation("Gym");
                 });
 
+            modelBuilder.Entity("Allez.Domain.Logs.Climb", b =>
+                {
+                    b.HasOne("Allez.Domain.Gyms.Problem", "Problem")
+                        .WithMany()
+                        .HasForeignKey("ProblemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Allez.Domain.Logs.ClimbingSession", "Session")
+                        .WithMany("Climbs")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Allez.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Problem");
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.ClimbingSession", b =>
+                {
+                    b.HasOne("Allez.Domain.Gyms.Gym", "Gym")
+                        .WithMany()
+                        .HasForeignKey("GymId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Allez.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gym");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.UserSyncState", b =>
+                {
+                    b.HasOne("Allez.Infrastructure.Identity.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("Allez.Domain.Logs.UserSyncState", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.Workout", b =>
+                {
+                    b.HasOne("Allez.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.WorkoutSet", b =>
+                {
+                    b.HasOne("Allez.Domain.Logs.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Allez.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Allez.Domain.Logs.Workout", "Workout")
+                        .WithMany("Sets")
+                        .HasForeignKey("WorkoutId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Workout");
+                });
+
             modelBuilder.Entity("Allez.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.HasOne("Allez.Domain.Gyms.Gym", null)
@@ -494,6 +980,16 @@ namespace Allez.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.ClimbingSession", b =>
+                {
+                    b.Navigation("Climbs");
+                });
+
+            modelBuilder.Entity("Allez.Domain.Logs.Workout", b =>
+                {
+                    b.Navigation("Sets");
                 });
 #pragma warning restore 612, 618
         }

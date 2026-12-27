@@ -488,3 +488,7 @@ $RECYCLE.BIN/
 node_modules/
 dist/
 .expo/
+
+# The .NET template ignores these names, but here they hold source code
+!/backend/src/*/Logs/
+!/packages/*

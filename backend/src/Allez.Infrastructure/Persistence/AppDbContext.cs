@@ -2,10 +2,12 @@ using Allez.Application.Common;
 using Allez.Domain.Auth;
 using Allez.Domain.Common;
 using Allez.Domain.Gyms;
+using Allez.Domain.Logs;
 using Allez.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Allez.Infrastructure.Persistence;
 
@@ -16,6 +18,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
     public DbSet<Gym> Gyms => Set<Gym>();
     public DbSet<Wall> Walls => Set<Wall>();
     public DbSet<Problem> Problems => Set<Problem>();
+    public DbSet<ClimbingSession> ClimbingSessions => Set<ClimbingSession>();
+    public DbSet<Climb> Climbs => Set<Climb>();
+    public DbSet<Workout> Workouts => Set<Workout>();
+    public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
+    public DbSet<Exercise> Exercises => Set<Exercise>();
+    public DbSet<UserSyncState> UserSyncStates => Set<UserSyncState>();
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct) =>
+        Database.BeginTransactionAsync(ct);
+
+    public async Task<long> NextSyncVersionAsync(Guid userId, CancellationToken ct) =>
+        (await Database.SqlQuery<long>($"""
+            INSERT INTO "UserSyncStates" ("UserId", "LastVersion") VALUES ({userId}, 1)
+            ON CONFLICT ("UserId") DO UPDATE SET "LastVersion" = "UserSyncStates"."LastVersion" + 1
+            RETURNING "LastVersion" AS "Value"
+            """).ToListAsync(ct)).Single();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

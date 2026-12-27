@@ -36,6 +36,7 @@ app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
 app.MapProfileEndpoints();
 app.MapGymEndpoints();
+app.MapLogEndpoints();
 app.MapAdminEndpoints();
 
 await app.Services.InitializeDatabaseAsync(app.Configuration);

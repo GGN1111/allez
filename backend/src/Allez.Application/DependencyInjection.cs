@@ -1,5 +1,7 @@
 using Allez.Application.Auth;
 using Allez.Application.Gyms;
+using Allez.Application.Logs;
+using Allez.Application.Sync;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +16,9 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<GymService>();
         services.AddScoped<GymAdminService>();
+        services.AddScoped<ChangeApplier>();
+        services.AddScoped<LogService>();
+        services.AddScoped<SyncService>();
         return services;
     }
 }
