@@ -9,7 +9,7 @@ import { ACCEPTED_TYPES, checkFile, uploadMedia } from '../../lib/upload';
 export function ClimbMedia({ climb }: { climb: ClimbDto }) {
   const media = useGetClimbMedia(climb.id, { query: MEDIA_QUERY });
   return (
-    <div className="border-line mt-4 grid gap-4 border-t pt-4">
+    <div className="bg-page mt-4 grid gap-4 p-4">
       <QueryView query={media}>
         {(items) =>
           items.length === 0 ? (
@@ -40,6 +40,7 @@ function DeleteMedia({ id }: { id: string }) {
   const remove = useDeleteMedia();
   return (
     <ConfirmButton
+      quiet
       label="Delete"
       title="Delete this beta?"
       body="The file is removed for everyone. This cannot be undone."

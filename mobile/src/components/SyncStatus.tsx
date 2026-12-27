@@ -23,7 +23,10 @@ export function SyncStatus() {
     : state === 'syncing'
       ? ['Syncing…', undefined]
       : refused > 0
-        ? [`${refused} ${refused === 1 ? 'entry needs' : 'entries need'} your attention.`, () => router.push('/profile')]
+        ? [
+            `${refused} ${refused === 1 ? 'entry needs' : 'entries need'} your attention.`,
+            () => router.push('/profile'),
+          ]
         : state === 'offline'
           ? [`Offline.${waiting || ' You can keep logging.'}`, () => void syncNow({ manual: true })]
           : state === 'failed'
@@ -35,7 +38,11 @@ export function SyncStatus() {
       role="button"
       onPress={press}
       disabled={!press}
-      style={[local.bar, { borderColor: expired || refused > 0 || state === 'failed' ? theme.danger : theme.line }]}
+      style={[
+        local.bar,
+        { backgroundColor: theme.surface },
+        (expired || refused > 0 || state === 'failed') && { borderWidth: 2, borderColor: theme.danger },
+      ]}
     >
       <Txt aria-live="polite" color="muted">
         {text}
@@ -45,5 +52,5 @@ export function SyncStatus() {
 }
 
 const local = StyleSheet.create({
-  bar: { minHeight: 48, justifyContent: 'center', borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 8 },
+  bar: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8 },
 });

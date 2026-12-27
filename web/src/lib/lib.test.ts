@@ -1,5 +1,14 @@
 import { ApiError } from '@allez/api-client';
-import { addDays, errorMessages, formatGrade, startOfWeek, toDateString, weeksAgo } from '@allez/core';
+import {
+  addDays,
+  errorMessages,
+  formatGrade,
+  holdInk,
+  platesFor,
+  startOfWeek,
+  toDateString,
+  weeksAgo,
+} from '@allez/core';
 import { describe, expect, it } from 'vitest';
 import { completePyramid } from '../features/dashboard/charts';
 import { formNumber, formOptional } from './forms';
@@ -26,6 +35,19 @@ describe('dates', () => {
 
 it('formats grades', () => {
   expect([-1, 0, 17].map(formatGrade)).toEqual(['VB', 'V0', 'V17']);
+});
+
+it('writes on holds in the colour that can be read', () => {
+  expect(['Yellow', 'White', 'Pink', 'Orange'].map(holdInk)).toEqual(Array(4).fill('#10211b'));
+  expect(['Red', 'Blue', 'Purple', 'Black', 'Green'].map(holdInk)).toEqual(Array(5).fill('#ffffff'));
+});
+
+it('loads a weight with the fewest plates', () => {
+  const load = (kg: number) => platesFor(kg).map((plate) => plate.kg);
+  expect(load(47.5)).toEqual([25, 20, 2.5]);
+  expect(load(3.75)).toEqual([2.5, 1.25]);
+  expect(load(0.5)).toEqual([]);
+  expect(load(1000)).toHaveLength(8);
 });
 
 it('shows missing grades in the pyramid, hardest first', () => {

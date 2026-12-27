@@ -16,7 +16,7 @@ export function ProfilePage() {
   }
 
   return (
-    <Page title="Profile">
+    <Page title="Profile" lead={user.email}>
       <Card className="max-w-lg">
         <QueryView query={gyms}>
           {(list) => (

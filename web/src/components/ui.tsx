@@ -1,15 +1,18 @@
-import { errorMessages, formatGrade, holdColor } from '@allez/core';
+import { errorMessages } from '@allez/core';
 import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
 const BUTTON = {
-  primary: 'bg-brand text-white hover:brightness-110',
-  secondary: 'border border-line bg-surface text-ink hover:border-muted',
-  danger: 'border border-danger text-danger bg-surface hover:brightness-95',
+  primary: 'tape text-on-accent px-6 not-disabled:hover:text-on-press',
+  secondary: 'border-2 border-ink bg-surface px-4 text-ink not-disabled:hover:bg-ink not-disabled:hover:text-surface',
+  danger:
+    'border-2 border-danger bg-surface px-4 text-danger not-disabled:hover:bg-danger not-disabled:hover:text-surface',
+  /** For actions repeated on every row of a list. */
+  quiet: 'px-2 underline decoration-2 underline-offset-4 not-disabled:hover:bg-ink not-disabled:hover:text-surface',
 };
 const BUTTON_BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 font-semibold whitespace-nowrap disabled:opacity-60';
+  'inline-flex min-h-11 items-center justify-center gap-2 py-2 font-bold whitespace-nowrap disabled:opacity-60';
 
 type Variant = keyof typeof BUTTON;
 
@@ -36,20 +39,21 @@ export function ButtonLink({ variant = 'primary', ...props }: LinkProps & { vari
   return <Link {...props} className={`${BUTTON_BASE} ${BUTTON[variant]}`} />;
 }
 
+/** The width and side margins shared by the header, bands and pages. */
+export const COLUMN = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
+
 const CONTROL =
-  'w-full min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-ink disabled:bg-page disabled:text-muted';
+  'w-full min-h-11 border-2 border-muted bg-surface px-3 py-2 text-ink disabled:border-line disabled:bg-page disabled:text-muted';
 
 export const Input = (props: ComponentProps<'input'>) => <input {...props} className={CONTROL} />;
 export const Select = (props: ComponentProps<'select'>) => <select {...props} className={CONTROL} />;
-export const TextArea = (props: ComponentProps<'textarea'>) => (
-  <textarea rows={3} {...props} className={CONTROL} />
-);
+export const TextArea = (props: ComponentProps<'textarea'>) => <textarea rows={3} {...props} className={CONTROL} />;
 
 /** The label wraps the control, which ties them together without ids. */
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-medium">{label}</span>
+      <span className="mb-1 block font-bold">{label}</span>
       {children}
       {hint && <span className="text-muted mt-1 block text-sm">{hint}</span>}
     </label>
@@ -66,7 +70,7 @@ export const Checkbox = ({ label, ...props }: ComponentProps<'input'> & { label:
 export function ErrorNotice({ error }: { error: unknown }) {
   if (!error) return null;
   return (
-    <div role="alert" className="border-danger text-danger rounded-md border px-3 py-2">
+    <div role="alert" className="border-danger text-danger bg-surface border-2 px-3 py-2">
       {errorMessages(error).map((message) => (
         <p key={message}>{message}</p>
       ))}
@@ -80,26 +84,54 @@ export const Spinner = ({ label = 'Loading' }: { label?: string }) => (
   </p>
 );
 
-export function Page({ title, actions, children }: { title: ReactNode; actions?: ReactNode; children: ReactNode }) {
+/** "lead" is a line of facts under the title. */
+export function Page({
+  title,
+  lead,
+  actions,
+  children,
+}: {
+  title: ReactNode;
+  lead?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl">{title}</h1>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    <main>
+      <div className="band print:hidden">
+        <div className={`${COLUMN} flex flex-wrap items-end justify-between gap-x-8 gap-y-4 py-8`}>
+          <div className="min-w-0">
+            <h1 className="text-3xl break-words sm:text-4xl">{title}</h1>
+            {lead && <p className="text-muted mt-2 text-lg">{lead}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        </div>
       </div>
-      {children}
+      <div className={`${COLUMN} py-8`}>{children}</div>
     </main>
   );
 }
 
 export const Card = ({ className = '', ...props }: ComponentProps<'section'>) => (
-  <section {...props} className={`border-line bg-surface min-w-0 rounded-lg border p-4 sm:p-5 ${className}`} />
+  <section {...props} className={`bg-surface min-w-0 p-4 sm:p-6 ${className}`} />
+);
+
+/** Rows that open something, together on one sheet. */
+export const LinkRows = ({ children }: { children: ReactNode }) => (
+  <ul className="bg-surface divide-line divide-y-2">{children}</ul>
+);
+
+export const LinkRow = (props: LinkProps) => (
+  <li>
+    <Link
+      {...props}
+      className="hover:bg-accent hover:text-on-accent flex items-center gap-4 p-4 -outline-offset-4 hover:[--muted:var(--on-accent)] sm:px-6"
+    />
+  </li>
 );
 
 export const Empty = ({ children }: { children: ReactNode }) => (
-  <div className="border-line text-muted grid justify-items-center gap-4 rounded-lg border border-dashed p-8 text-center">
-    {children}
-  </div>
+  <div className="bg-surface grid justify-items-start gap-4 p-6 text-lg sm:p-8">{children}</div>
 );
 
 interface QueryLike<T> {
@@ -112,11 +144,7 @@ interface QueryLike<T> {
 /** One loading, error and "showing the previous result" behaviour for every request. */
 export function QueryView<T>({ query, children }: { query: QueryLike<T>; children: (data: T) => ReactNode }) {
   if (query.data !== undefined)
-    return (
-      <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-        {children(query.data)}
-      </div>
-    );
+    return <div className={query.isPlaceholderData ? 'opacity-60' : undefined}>{children(query.data)}</div>;
   if (query.error)
     return (
       <div className="grid justify-items-start gap-3">
@@ -128,6 +156,16 @@ export function QueryView<T>({ query, children }: { query: QueryLike<T>; childre
     );
   return <Spinner />;
 }
+
+/** For a request that decides the whole page. Its error needs the page's margins, which the content brings itself. */
+export const PageQuery = <T,>(props: { query: QueryLike<T>; children: (data: T) => ReactNode }) =>
+  props.query.data === undefined && props.query.error ? (
+    <main className={`${COLUMN} py-8`}>
+      <QueryView {...props} />
+    </main>
+  ) : (
+    <QueryView {...props} />
+  );
 
 /** Mount it to open it. The native element handles focus, Escape and the backdrop. */
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -147,9 +185,9 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="bg-surface text-ink w-[calc(100%-2rem)] max-w-lg rounded-lg p-5 sm:p-6"
+      className="bg-surface text-ink w-[calc(100%-2rem)] max-w-lg p-6"
     >
-      <h2 id={titleId} className="mb-4 text-2xl">
+      <h2 id={titleId} className="mb-4 text-xl">
         {title}
       </h2>
       {children}
@@ -176,10 +214,12 @@ export function ConfirmButton({
   title,
   body,
   action,
+  quiet = false,
 }: {
   label: string;
   title: string;
   body: string;
+  quiet?: boolean;
   action: { mutate: () => void; isPending: boolean; error: unknown; isSuccess: boolean; reset: () => void };
 }) {
   const [open, setOpen] = useState(false);
@@ -189,7 +229,7 @@ export function ConfirmButton({
   };
   return (
     <>
-      <Button variant="danger" onClick={show}>
+      <Button variant={quiet ? 'quiet' : 'danger'} className={quiet ? 'text-danger' : ''} onClick={show}>
         {label}
       </Button>
       {open && !action.isSuccess && (
@@ -235,19 +275,5 @@ export function Pager({
         Next
       </Button>
     </nav>
-  );
-}
-
-/** Looks like the taped label beside a start hold: the hold colour, then the grade. */
-export function GradeTag({ grade, color }: { grade: number; color?: string | null }) {
-  return (
-    <span
-      className="border-line font-display bg-surface inline-flex h-9 shrink-0 items-center overflow-hidden rounded border text-xl font-bold"
-      title={color ? `${color} holds` : undefined}
-    >
-      {color && <span className="border-line h-full w-3 border-r" style={{ background: holdColor(color) }} />}
-      <span className="min-w-10 px-2 text-center">{formatGrade(grade)}</span>
-      {color && <span className="sr-only">, {color} holds</span>}
-    </span>
   );
 }

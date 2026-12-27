@@ -1,7 +1,19 @@
 import { type GymDto, useAdminGetGyms, useCreateGym, useGetAdminOverview, useUpdateGym } from '@allez/api-client';
 import { type FormEvent, useState } from 'react';
-import { Link } from 'react-router';
-import { Button, Checkbox, Dialog, Empty, ErrorNotice, Field, FormActions, Input, Page, QueryView } from '../../components/ui';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Empty,
+  ErrorNotice,
+  Field,
+  FormActions,
+  Input,
+  LinkRow,
+  LinkRows,
+  Page,
+  QueryView,
+} from '../../components/ui';
 import { formText } from '../../lib/forms';
 
 export function GymsPage() {
@@ -9,12 +21,11 @@ export function GymsPage() {
   const users = useGetAdminOverview().data?.userCount;
   const [adding, setAdding] = useState(false);
   return (
-    <Page title="Gyms" actions={<Button onClick={() => setAdding(true)}>New gym</Button>}>
-      {users !== undefined && (
-        <p className="text-muted mb-4">
-          {users.toLocaleString()} registered {users === 1 ? 'person' : 'people'}
-        </p>
-      )}
+    <Page
+      title="Gyms"
+      lead={users !== undefined && `${users.toLocaleString()} registered ${users === 1 ? 'person' : 'people'}`}
+      actions={<Button onClick={() => setAdding(true)}>New gym</Button>}
+    >
       <QueryView query={gyms}>
         {(list) =>
           list.length === 0 ? (
@@ -23,22 +34,19 @@ export function GymsPage() {
               <Button onClick={() => setAdding(true)}>New gym</Button>
             </Empty>
           ) : (
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <LinkRows>
               {list.map((gym) => (
-                <li key={gym.id}>
-                  <Link
-                    to={`/admin/gyms/${gym.id}`}
-                    className="border-line bg-surface hover:border-link block rounded-lg border p-4"
-                  >
-                    <span className="block text-lg font-semibold">{gym.name}</span>
+                <LinkRow key={gym.id} to={`/admin/gyms/${gym.id}`}>
+                  <span>
+                    <span className="block text-lg font-bold">{gym.name}</span>
                     <span className="text-muted">
                       {gym.city}
                       {!gym.isActive && ', hidden from climbers'}
                     </span>
-                  </Link>
-                </li>
+                  </span>
+                </LinkRow>
               ))}
-            </ul>
+            </LinkRows>
           )
         }
       </QueryView>

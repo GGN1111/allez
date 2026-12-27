@@ -3,8 +3,9 @@ import { formatDate } from '@allez/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';
+import { Plates } from '../../components/marks';
 import { SetForm } from '../../components/SetForm';
-import { Button, ErrorNotice, Screen, styles, Tile, Txt } from '../../components/ui';
+import { Button, ErrorNotice, Screen, styles, Tile, TileList, Txt } from '../../components/ui';
 import { readExercises } from '../../db/catalog';
 import { useLogs, useStore } from '../../db/hooks';
 import type { LogStore } from '../../db/LogStore';
@@ -27,6 +28,9 @@ export default function WorkoutScreen() {
 
   return (
     <Screen
+      title={workout.data.title ?? 'Workout'}
+      lead={formatDate(workout.data.localDate)}
+      band={<Button variant="secondary" label="Edit workout" onPress={() => router.push(`/edit-workout/${id}`)} />}
       footer={
         exercises.length > 0 ? (
           <SetForm
@@ -42,20 +46,20 @@ export default function WorkoutScreen() {
         )
       }
     >
-      <Txt kind="title">{workout.data.title ?? 'Workout'}</Txt>
-      <Txt color="muted">{formatDate(workout.data.localDate)}</Txt>
       <ErrorNotice error={workout.error} />
       {workout.data.notes && <Txt>{workout.data.notes}</Txt>}
-      <Button variant="secondary" label="Edit workout" onPress={() => router.push(`/edit-workout/${id}`)} />
-      {sets.map((set) => (
-        <Tile key={set.id} onPress={() => router.push(`/set/${set.id}`)}>
-          <View style={styles.fill}>
-            <Txt kind="strong">{exercises.find((e) => e.id === set.data.exerciseId)?.name ?? 'Exercise'}</Txt>
-            <Txt color="muted">{describe(set.data)}</Txt>
-            {set.error && <Txt color="danger">{set.error}</Txt>}
-          </View>
-        </Tile>
-      ))}
+      <TileList>
+        {sets.map((set) => (
+          <Tile key={set.id} onPress={() => router.push(`/set/${set.id}`)}>
+            <View style={styles.fill}>
+              <Txt kind="strong">{exercises.find((e) => e.id === set.data.exerciseId)?.name ?? 'Exercise'}</Txt>
+              <Txt color="muted">{describe(set.data)}</Txt>
+              {set.error && <Txt color="danger">{set.error}</Txt>}
+            </View>
+            {set.data.weightKg ? <Plates weightKg={set.data.weightKg} /> : null}
+          </Tile>
+        ))}
+      </TileList>
     </Screen>
   );
 }

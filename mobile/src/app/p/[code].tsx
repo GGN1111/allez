@@ -3,7 +3,8 @@ import { formatDate, RESULT_LABELS, today } from '@allez/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { LogButtons } from '../../components/LogButtons';
-import { Button, Card, ErrorNotice, GradeTag, Row, Screen, styles, Txt } from '../../components/ui';
+import { GradeTag } from '../../components/marks';
+import { Button, Card, ErrorNotice, Row, Screen, styles, Txt } from '../../components/ui';
 import { findProblem } from '../../db/catalog';
 import { useLogs, useStore } from '../../db/hooks';
 import type { LogStore } from '../../db/LogStore';
@@ -56,7 +57,9 @@ function ProblemView({ problem }: { problem: ProblemDto }) {
 
   function log(result: ClimbResult, attempts: number) {
     // Goes into today's session at this gym, which starts with the first climb.
-    const session = store.list('sessions', 20).find((s) => s.data.localDate === today() && s.data.gymId === problem.gymId);
+    const session = store
+      .list('sessions', 20)
+      .find((s) => s.data.localDate === today() && s.data.gymId === problem.gymId);
     const sessionId =
       session?.id ??
       store.create('sessions', { localDate: today(), gymId: problem.gymId, durationMinutes: null, notes: null });
@@ -73,14 +76,18 @@ function ProblemView({ problem }: { problem: ProblemDto }) {
   }
 
   return (
-    <Screen footer={problem.archivedAt ? undefined : <LogButtons onLog={log} />}>
-      <Txt kind="title">{problemTitle(problem)}</Txt>
-      <Row>
-        <GradeTag grade={problem.grade} color={problem.color} />
-        <Txt style={styles.fill}>
-          {problem.wallName}, {problem.gymName}
-        </Txt>
-      </Row>
+    <Screen
+      title={problemTitle(problem)}
+      band={
+        <Row>
+          <GradeTag grade={problem.grade} color={problem.color} />
+          <Txt style={styles.fill}>
+            {problem.wallName}, {problem.gymName}
+          </Txt>
+        </Row>
+      }
+      footer={problem.archivedAt ? undefined : <LogButtons onLog={log} />}
+    >
       <Txt color="muted">
         Set by {problem.setterName}, {formatDate(problem.dateSet)}
       </Txt>

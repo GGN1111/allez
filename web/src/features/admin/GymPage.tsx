@@ -12,7 +12,20 @@ import { formatDate, formatGrade } from '@allez/core';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { Button, ButtonLink, Card, ConfirmButton, Empty, Field, GradeTag, Page, Pager, QueryView, Select } from '../../components/ui';
+import { GradeTag } from '../../components/marks';
+import {
+  Button,
+  ButtonLink,
+  Card,
+  ConfirmButton,
+  Empty,
+  Field,
+  Page,
+  PageQuery,
+  Pager,
+  QueryView,
+  Select,
+} from '../../components/ui';
 import { GymForm } from './GymsPage';
 import { ProblemForm } from './ProblemForm';
 import { WallForm } from './WallForm';
@@ -22,13 +35,13 @@ export function GymPage() {
   const gyms = useAdminGetGyms();
   const walls = useAdminGetWalls(gymId);
   return (
-    <QueryView query={gyms}>
+    <PageQuery query={gyms}>
       {(list) => {
         const gym = list.find((g) => g.id === gymId);
         if (!gym) return <Page title="Gym not found">Choose a gym from the list.</Page>;
-        return <QueryView query={walls}>{(data) => <GymView gym={gym} walls={data} />}</QueryView>;
+        return <PageQuery query={walls}>{(data) => <GymView gym={gym} walls={data} />}</PageQuery>;
       }}
-    </QueryView>
+    </PageQuery>
   );
 }
 
@@ -38,6 +51,7 @@ function GymView({ gym, walls }: { gym: GymDto; walls: WallDto[] }) {
   return (
     <Page
       title={gym.name}
+      lead={gym.city}
       actions={
         <>
           {walls.length > 0 && <Button onClick={() => setDialog('problem')}>New problem</Button>}
@@ -53,7 +67,7 @@ function GymView({ gym, walls }: { gym: GymDto; walls: WallDto[] }) {
         </>
       }
     >
-      <h2 className="mb-3 text-2xl">Walls</h2>
+      <h2 className="mb-4 text-xl">Walls</h2>
       {walls.length === 0 ? (
         <Empty>
           <p>Add a wall or sector, such as “Slab” or “Cave”.</p>
@@ -62,7 +76,7 @@ function GymView({ gym, walls }: { gym: GymDto; walls: WallDto[] }) {
       ) : (
         <>
           <Card className="mb-8">
-            <ul className="divide-line divide-y">
+            <ul className="divide-line divide-y-2">
               {walls.map((wall) => (
                 <WallRow key={wall.id} wall={wall} />
               ))}
@@ -82,8 +96,8 @@ function WallRow({ wall }: { wall: WallDto }) {
   const [editing, setEditing] = useState(false);
   const reset = useResetWall();
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3">
-      <span className="min-w-32 flex-1 text-lg font-semibold">
+    <li className="flex flex-wrap items-center gap-4 py-2 first:pt-0 last:pb-0">
+      <span className="min-w-32 flex-1 text-lg font-bold">
         {wall.name}
         {!wall.isActive && <span className="text-muted font-normal">, hidden from climbers</span>}
       </span>
@@ -92,11 +106,12 @@ function WallRow({ wall }: { wall: WallDto }) {
           {reset.data.archivedCount} archived
         </span>
       )}
-      <div className="flex gap-2">
-        <Button variant="secondary" onClick={() => setEditing(true)}>
+      <div className="flex gap-2 max-sm:-ml-2">
+        <Button variant="quiet" onClick={() => setEditing(true)}>
           Edit
         </Button>
         <ConfirmButton
+          quiet
           label="Reset wall"
           title={`Reset ${wall.name}?`}
           body="Every problem on this wall is archived. Climbers keep their logs, but the problems cannot be put back."
@@ -131,7 +146,7 @@ function Problems({ gymId, walls }: { gymId: string; walls: WallDto[] }) {
 
   return (
     <>
-      <h2 className="mb-3 text-2xl">Problems</h2>
+      <h2 className="mb-4 text-xl">Problems</h2>
       <div className="mb-4 grid max-w-lg grid-cols-2 gap-4">
         <Field label="Wall">
           <Select value={wallId} onChange={(e) => filter('wall', e.target.value)}>
@@ -157,7 +172,7 @@ function Problems({ gymId, walls }: { gymId: string; walls: WallDto[] }) {
           ) : (
             <>
               <Card>
-                <ul className="divide-line divide-y">
+                <ul className="divide-line divide-y-2">
                   {items.map((p) => (
                     <ProblemRow key={p.id} problem={p} walls={walls} />
                   ))}
@@ -185,21 +200,22 @@ function ProblemRow({ problem, walls }: { problem: ProblemDto; walls: WallDto[] 
   const [editing, setEditing] = useState(false);
   const archive = useArchiveProblem();
   return (
-    <li className="flex flex-wrap items-center gap-4 py-3">
+    <li className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
       <GradeTag grade={problem.grade} color={problem.color} />
       <div className="min-w-44 flex-1">
-        <p className="font-semibold">{problem.name ?? `${problem.color} ${formatGrade(problem.grade)}`}</p>
+        <p className="text-lg font-bold">{problem.name ?? `${problem.color} ${formatGrade(problem.grade)}`}</p>
         <p className="text-muted">
           {problem.wallName}, {problem.setterName}, {formatDate(problem.dateSet)}
         </p>
       </div>
       <span className="text-muted tabular-nums">{problem.shortCode}</span>
       {!problem.archivedAt && (
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setEditing(true)}>
+        <div className="flex gap-2 max-sm:-ml-2">
+          <Button variant="quiet" onClick={() => setEditing(true)}>
             Edit
           </Button>
           <ConfirmButton
+            quiet
             label="Archive"
             title="Archive this problem?"
             body="It disappears from the climbers’ list and cannot be put back. Existing logs keep it."

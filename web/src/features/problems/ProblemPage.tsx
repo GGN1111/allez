@@ -3,35 +3,48 @@ import { formatDate, formatGrade } from '@allez/core';
 import { type FormEvent, useState } from 'react';
 import { useParams } from 'react-router';
 import { MEDIA_QUERY, MediaView } from '../../components/MediaView';
-import { Button, Dialog, Empty, ErrorNotice, Field, FormActions, GradeTag, Page, QueryView, TextArea } from '../../components/ui';
+import { GradeTag } from '../../components/marks';
+import {
+  Button,
+  Dialog,
+  Empty,
+  ErrorNotice,
+  Field,
+  FormActions,
+  Page,
+  PageQuery,
+  QueryView,
+  TextArea,
+} from '../../components/ui';
 import { formText } from '../../lib/forms';
 
 /** Where a scanned QR code leads. */
 export function ProblemPage() {
   const { shortCode = '' } = useParams();
   const query = useGetProblemByCode(shortCode);
-  return <QueryView query={query}>{(problem) => <ProblemView problem={problem} />}</QueryView>;
+  return <PageQuery query={query}>{(problem) => <ProblemView problem={problem} />}</PageQuery>;
 }
 
 function ProblemView({ problem }: { problem: ProblemDto }) {
   const media = useGetProblemMedia(problem.id, { query: MEDIA_QUERY });
   return (
-    <Page title={problem.name ?? `${problem.color} ${formatGrade(problem.grade)}`}>
+    <Page
+      title={problem.name ?? `${problem.color} ${formatGrade(problem.grade)}`}
+      lead={`${problem.wallName}, ${problem.gymName}`}
+    >
       {problem.archivedAt && (
-        <p role="status" className="border-line bg-surface mb-4 rounded-lg border p-4 font-semibold">
+        <p role="status" className="bg-surface mb-6 p-4 font-bold">
           This problem has been taken down. Its beta is still here.
         </p>
       )}
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <GradeTag grade={problem.grade} color={problem.color} />
         <p>
-          {problem.wallName}, {problem.gymName}
-          <span className="text-muted block">
-            Set by {problem.setterName}, {formatDate(problem.dateSet)}
-          </span>
+          Set by {problem.setterName}
+          <span className="text-muted block">{formatDate(problem.dateSet)}</span>
         </p>
       </div>
-      <h2 className="mb-3 text-2xl">Beta</h2>
+      <h2 className="mb-4 text-xl">Beta</h2>
       <QueryView query={media}>
         {(items) =>
           items.length === 0 ? (
@@ -72,7 +85,7 @@ function ReportButton({ mediaId }: { mediaId: string }) {
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button variant="quiet" onClick={() => setOpen(true)}>
         Report
       </Button>
       {open && (

@@ -2,8 +2,9 @@ import { useGetWorkouts } from '@allez/api-client';
 import { formatDate } from '@allez/core';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Button, Empty, Page, Pager, QueryView } from '../../components/ui';
+import { useNavigate, useSearchParams } from 'react-router';
+import { SetTag } from '../../components/marks';
+import { Button, Empty, LinkRow, LinkRows, Page, Pager, QueryView } from '../../components/ui';
 import { WorkoutForm } from './WorkoutForm';
 
 export function WorkoutsPage() {
@@ -24,24 +25,19 @@ export function WorkoutsPage() {
                 <Button onClick={() => setAdding(true)}>New workout</Button>
               </Empty>
             )}
-            <ul className="grid gap-2">
+            <LinkRows>
               {items.map((w) => (
-                <li key={w.id}>
-                  <Link
-                    to={`/workouts/${w.id}`}
-                    className="border-line bg-surface hover:border-link flex items-center gap-4 rounded-lg border p-4"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-lg font-semibold">{w.title ?? 'Workout'}</span>
-                      <span className="text-muted">{formatDate(w.localDate)}</span>
+                <LinkRow key={w.id} to={`/workouts/${w.id}`}>
+                  <SetTag count={w.setCount} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-lg font-bold">{w.title ?? 'Workout'}</span>
+                    <span className="text-muted">
+                      {formatDate(w.localDate)}, {w.setCount} {w.setCount === 1 ? 'set' : 'sets'}
                     </span>
-                    <span className="font-semibold">
-                      {w.setCount} {w.setCount === 1 ? 'set' : 'sets'}
-                    </span>
-                  </Link>
-                </li>
+                  </span>
+                </LinkRow>
               ))}
-            </ul>
+            </LinkRows>
             <Pager page={page} pageSize={pageSize} total={total} onChange={(p) => setSearch({ page: String(p) })} />
           </>
         )}

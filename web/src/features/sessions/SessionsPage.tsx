@@ -2,8 +2,9 @@ import { useGetSessions } from '@allez/api-client';
 import { formatDate } from '@allez/core';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Button, Empty, GradeTag, Page, Pager, QueryView } from '../../components/ui';
+import { useNavigate, useSearchParams } from 'react-router';
+import { GradeTag } from '../../components/marks';
+import { Button, Empty, LinkRow, LinkRows, Page, Pager, QueryView } from '../../components/ui';
 import { SessionForm } from './SessionForm';
 
 export function SessionsPage() {
@@ -24,29 +25,25 @@ export function SessionsPage() {
                 <Button onClick={() => setAdding(true)}>New session</Button>
               </Empty>
             )}
-            <ul className="grid gap-2">
+            <LinkRows>
               {items.map((s) => (
-                <li key={s.id}>
-                  <Link
-                    to={`/sessions/${s.id}`}
-                    className="border-line bg-surface hover:border-link flex items-center gap-4 rounded-lg border p-4"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-semibold">{formatDate(s.localDate)}</span>
-                      <span className="text-muted block truncate">
-                        {s.gymName ?? 'Outdoors or another gym'}
-                        {s.durationMinutes ? `, ${s.durationMinutes} min` : ''}
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className="block font-semibold">{s.sendCount} sent</span>
-                      <span className="text-muted block">of {s.climbCount}</span>
-                    </span>
+                <LinkRow key={s.id} to={`/sessions/${s.id}`}>
+                  <span className="flex w-15 shrink-0 justify-center">
                     {s.topGrade != null && <GradeTag grade={s.topGrade} />}
-                  </Link>
-                </li>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-bold">{formatDate(s.localDate)}</span>
+                    <span className="text-muted block truncate">
+                      {s.gymName ?? 'Outdoors or another gym'}
+                      {s.durationMinutes ? `, ${s.durationMinutes} min` : ''}
+                    </span>
+                  </span>
+                  <span>
+                    <strong>{s.sendCount}</strong> of {s.climbCount} sent
+                  </span>
+                </LinkRow>
               ))}
-            </ul>
+            </LinkRows>
             <Pager page={page} pageSize={pageSize} total={total} onChange={(p) => setSearch({ page: String(p) })} />
           </>
         )}

@@ -1,5 +1,8 @@
-import { Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold } from '@expo-google-fonts/barlow';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
+import {
+  AtkinsonHyperlegible_400Regular,
+  AtkinsonHyperlegible_700Bold,
+} from '@expo-google-fonts/atkinson-hyperlegible';
+import { BowlbyOne_400Regular } from '@expo-google-fonts/bowlby-one';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -16,10 +19,9 @@ void restoreSession();
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts({
-    Barlow_400Regular,
-    Barlow_500Medium,
-    Barlow_600SemiBold,
-    BarlowCondensed_700Bold,
+    AtkinsonHyperlegible_400Regular,
+    AtkinsonHyperlegible_700Bold,
+    BowlbyOne_400Regular,
   });
   const session = useSession();
   const theme = useTheme();
@@ -33,11 +35,11 @@ export default function RootLayout() {
   const signedIn = session.status === 'signedIn';
   return (
     <AccountProvider userId={signedIn ? session.user.id : null} expired={signedIn && session.expired}>
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: theme.page },
-          headerTintColor: theme.ink,
+          headerStyle: { backgroundColor: theme.brand },
+          headerTintColor: '#ffffff',
           headerTitleStyle: { fontFamily: FONT.bold },
           headerShadowVisible: false,
           headerBackTitle: 'Back',

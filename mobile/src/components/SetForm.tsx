@@ -90,7 +90,7 @@ export function SetForm({
           )}
           <View style={styles.fill}>
             <Field
-              label="RPE 1–10"
+              label="RPE 1 to 10"
               value={rpe}
               onChangeText={(t) => setRpe(decimal(t))}
               keyboardType="decimal-pad"

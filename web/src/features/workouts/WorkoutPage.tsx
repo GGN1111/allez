@@ -8,14 +8,15 @@ import {
 import { formatDate } from '@allez/core';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, Card, ConfirmButton, Empty, Page, QueryView } from '../../components/ui';
+import { Plates } from '../../components/marks';
+import { Button, Card, ConfirmButton, Empty, Page, PageQuery } from '../../components/ui';
 import { SetForm } from './SetForm';
 import { WorkoutForm } from './WorkoutForm';
 
 export function WorkoutPage() {
   const { id = '' } = useParams();
   const query = useGetWorkout(id);
-  return <QueryView query={query}>{(workout) => <WorkoutView workout={workout} />}</QueryView>;
+  return <PageQuery query={query}>{(workout) => <WorkoutView workout={workout} />}</PageQuery>;
 }
 
 function WorkoutView({ workout }: { workout: WorkoutDetail }) {
@@ -28,6 +29,7 @@ function WorkoutView({ workout }: { workout: WorkoutDetail }) {
   return (
     <Page
       title={workout.title ?? 'Workout'}
+      lead={formatDate(workout.localDate)}
       actions={
         <>
           <Button onClick={() => setDialog('add')}>Add a set</Button>
@@ -43,7 +45,6 @@ function WorkoutView({ workout }: { workout: WorkoutDetail }) {
         </>
       }
     >
-      <p className="text-muted mb-2">{formatDate(workout.localDate)}</p>
       {workout.notes && <p className="mb-6 max-w-prose whitespace-pre-wrap">{workout.notes}</p>}
       {workout.sets.length === 0 ? (
         <Empty>
@@ -52,7 +53,7 @@ function WorkoutView({ workout }: { workout: WorkoutDetail }) {
         </Empty>
       ) : (
         <Card>
-          <ol className="divide-line divide-y">
+          <ol className="divide-line divide-y-2">
             {workout.sets.map((set) => (
               <SetRow key={set.id} workoutId={workout.id} set={set} />
             ))}
@@ -72,16 +73,18 @@ function SetRow({ workoutId, set }: { workoutId: string; set: WorkoutSetDto }) {
   const [editing, setEditing] = useState(false);
   const remove = useDeleteWorkoutSet();
   return (
-    <li className="flex flex-wrap items-center gap-4 py-3">
+    <li className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
       <div className="min-w-40 flex-1">
-        <p className="text-lg font-semibold">{set.exerciseName}</p>
+        <p className="text-lg font-bold">{set.exerciseName}</p>
         <p className="text-muted">{describeSet(set)}</p>
       </div>
-      <div className="flex gap-2">
-        <Button variant="secondary" onClick={() => setEditing(true)}>
+      {set.weightKg ? <Plates weightKg={set.weightKg} /> : null}
+      <div className="flex gap-2 max-sm:-ml-2">
+        <Button variant="quiet" onClick={() => setEditing(true)}>
           Edit
         </Button>
         <ConfirmButton
+          quiet
           label="Delete"
           title="Delete this set?"
           body="This cannot be undone."

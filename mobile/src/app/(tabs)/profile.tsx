@@ -49,14 +49,13 @@ export default function ProfileScreen() {
   }
 
   return (
-    <Screen top>
-      <Txt kind="title">{user.displayName}</Txt>
-      <Txt color="muted">{user.email}</Txt>
-
+    <Screen top title={user.displayName} lead={user.email}>
       <Txt kind="heading">Sync</Txt>
       <SyncStatus />
       {syncedAt !== null && (
-        <Txt color="muted">Last synced {new Date(syncedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</Txt>
+        <Txt color="muted">
+          Last synced {new Date(syncedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+        </Txt>
       )}
       <Button label="Sync now" busy={state === 'syncing'} onPress={() => void syncNow({ manual: true })} />
 

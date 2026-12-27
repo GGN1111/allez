@@ -9,7 +9,7 @@ import type { Log } from '../../db/LogStore';
 import { Gone } from '../../components/Gone';
 
 const RESULTS = (Object.keys(RESULT_LABELS) as ClimbResult[]).map((value) => ({ value, label: RESULT_LABELS[value] }));
-const COLORS = Object.entries(HOLD_COLORS).map(([value, color]) => ({ value, label: value, color }));
+const COLORS = Object.keys(HOLD_COLORS).map((value) => ({ value, label: value }));
 
 export default function ClimbScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -54,6 +54,7 @@ function ClimbForm({ climb: { id, data, error } }: { climb: Log<'climbs'> }) {
       />
       <Choices
         label="Hold colour"
+        holds="colored"
         options={COLORS}
         value={color}
         onChange={(next) => setColor(next === color ? null : next)}

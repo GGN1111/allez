@@ -3,13 +3,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useUser } from '../../auth/session';
 import { Picker } from '../../components/Picker';
+import { GradeTag } from '../../components/marks';
 import { SyncStatus } from '../../components/SyncStatus';
-import { Button, Card, GradeTag, Screen, styles, Tile, Txt } from '../../components/ui';
+import { ThisWeek } from '../../components/ThisWeek';
+import { Button, Card, Screen, styles, Tile, TileList, Txt } from '../../components/ui';
 import { refreshProblems } from '../../db/catalog';
 import { useLogs, useStore } from '../../db/hooks';
 import type { LogStore } from '../../db/LogStore';
 import { gymName, gymOptions } from '../../db/options';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 const readSessions = (store: LogStore) =>
   store.list('sessions', 50).map((session) => {
@@ -45,8 +47,7 @@ export default function ClimbScreen() {
   }
 
   return (
-    <Screen top>
-      <Txt kind="title">Climb</Txt>
+    <Screen top title="Climb" band={<ThisWeek />}>
       <SyncStatus />
       <Card>
         {current ? (
@@ -62,20 +63,24 @@ export default function ClimbScreen() {
         )}
       </Card>
       {sessions.length > 0 && <Txt kind="heading">Sessions</Txt>}
-      {sessions.map((s) => (
-        <Tile key={s.id} onPress={() => router.push(`/session/${s.id}`)}>
-          <View style={styles.fill}>
-            <Txt kind="strong">{formatDate(s.data.localDate)}</Txt>
-            <Txt color="muted" numberOfLines={1}>
-              {s.gym}
-            </Txt>
-            <Txt color="muted">
-              {s.sends} sent of {s.climbs}
-            </Txt>
-          </View>
-          {s.top !== null && <GradeTag grade={s.top} />}
-        </Tile>
-      ))}
+      <TileList>
+        {sessions.map((s) => (
+          <Tile key={s.id} onPress={() => router.push(`/session/${s.id}`)}>
+            <View style={local.grade}>{s.top !== null && <GradeTag grade={s.top} />}</View>
+            <View style={styles.fill}>
+              <Txt kind="strong">{formatDate(s.data.localDate)}</Txt>
+              <Txt color="muted" numberOfLines={1}>
+                {s.gym}
+              </Txt>
+              <Txt color="muted">
+                {s.sends} of {s.climbs} sent
+              </Txt>
+            </View>
+          </Tile>
+        ))}
+      </TileList>
     </Screen>
   );
 }
+
+const local = StyleSheet.create({ grade: { width: 60 } });

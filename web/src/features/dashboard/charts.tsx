@@ -36,10 +36,10 @@ export function ChartCard({
     <Card>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl">{title}</h2>
+          <h3 className="text-lg">{title}</h3>
           {!asTable && legend}
         </div>
-        <Button variant="secondary" aria-pressed={asTable} onClick={() => setAsTable(!asTable)}>
+        <Button variant="quiet" aria-pressed={asTable} onClick={() => setAsTable(!asTable)}>
           {asTable ? 'Show chart' : 'Show table'}
         </Button>
       </div>
@@ -48,9 +48,9 @@ export function ChartCard({
           <table className="w-full text-left tabular-nums">
             <caption className="sr-only">{title}</caption>
             <thead>
-              <tr className="border-line border-b">
+              <tr className="border-ink border-b-2">
                 {columns.map((column, i) => (
-                  <th key={column} scope="col" className={`py-2 font-semibold ${i ? 'text-right' : ''}`}>
+                  <th key={column} scope="col" className={`py-2 font-bold ${i ? 'text-right' : ''}`}>
                     {column}
                   </th>
                 ))}
@@ -96,7 +96,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="border-line bg-surface rounded-md border px-3 py-2 shadow-md">
+    <div className="border-ink bg-surface border-2 px-3 py-2">
       <p className="text-muted text-sm">{formatLabel(String(label))}</p>
       {payload.map((entry) => (
         <p key={String(entry.dataKey)} className="flex items-center gap-2">
@@ -111,7 +111,7 @@ function ChartTooltip({
 
 const LegendKey = ({ color, label }: { color: string; label: string }) => (
   <span className="text-muted inline-flex items-center gap-2 text-sm">
-    <span className="size-3 rounded-sm" style={{ background: color }} />
+    <span className="size-3" style={{ background: color }} />
     {label}
   </span>
 );
@@ -166,11 +166,39 @@ export function GradePyramid({ sends }: { sends: GradeSends[] }) {
       <ResponsiveContainer width="100%" height={data.length * 32 + 8}>
         <BarChart data={data} layout="vertical" barSize={22} margin={{ top: 0, right: 40, bottom: 0, left: 0 }}>
           <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="grade" width={44} tick={AXIS} axisLine={false} tickLine={false} interval={0} />
+          <YAxis
+            type="category"
+            dataKey="grade"
+            width={44}
+            tick={AXIS}
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+          />
           <Tooltip cursor={{ fill: 'var(--line)', opacity: 0.5 }} content={<ChartTooltip formatLabel={(l) => l} />} />
-          <Bar dataKey="flashes" name="Flash" stackId="sends" fill="var(--flash)" shape={flashShape} isAnimationActive={false} />
-          <Bar dataKey="redpoints" name="Redpoint" stackId="sends" fill="var(--redpoint)" shape={redpointShape} isAnimationActive={false}>
-            <LabelList dataKey="total" position="right" fill="var(--ink)" fontWeight={600} formatter={(v) => (v ? v : '')} />
+          <Bar
+            dataKey="flashes"
+            name="Flash"
+            stackId="sends"
+            fill="var(--flash)"
+            shape={flashShape}
+            isAnimationActive={false}
+          />
+          <Bar
+            dataKey="redpoints"
+            name="Redpoint"
+            stackId="sends"
+            fill="var(--redpoint)"
+            shape={redpointShape}
+            isAnimationActive={false}
+          >
+            <LabelList
+              dataKey="total"
+              position="right"
+              fill="var(--ink)"
+              fontWeight={700}
+              formatter={(v) => (v ? v : '')}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -219,7 +247,7 @@ export function WeeklyChart({
             cursor={{ fill: 'var(--line)', opacity: 0.5 }}
             content={<ChartTooltip formatLabel={(l) => `Week of ${formatDay(l)}`} />}
           />
-          <Bar dataKey={measure} name={unit} fill="var(--flash)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey={measure} name={unit} fill="var(--bar)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>

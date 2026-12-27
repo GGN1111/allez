@@ -3,7 +3,7 @@ export const MEDIA_QUERY = { staleTime: 30 * 60 * 1000, refetchOnWindowFocus: fa
 
 export const MediaView = ({ url, contentType }: { url: string; contentType: string }) =>
   contentType.startsWith('video/') ? (
-    <video src={url} controls preload="metadata" className="aspect-video w-full rounded bg-black" />
+    <video src={url} controls preload="metadata" className="aspect-video w-full bg-black" />
   ) : (
-    <img src={url} alt="Beta for this climb" loading="lazy" className="aspect-video w-full rounded bg-black object-contain" />
+    <img src={url} alt="Beta for this climb" loading="lazy" className="aspect-video w-full bg-black object-contain" />
   );

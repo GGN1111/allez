@@ -1,55 +1,62 @@
 @import 'tailwindcss';
-@import '@fontsource/barlow/latin-400.css';
-@import '@fontsource/barlow/latin-500.css';
-@import '@fontsource/barlow/latin-600.css';
-@import '@fontsource/barlow-condensed/latin-600.css';
-@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/atkinson-hyperlegible/latin-400.css';
+@import '@fontsource/atkinson-hyperlegible/latin-700.css';
+@import '@fontsource/bowlby-one/latin-400.css';
 
-/* Colours are named by role. Each has a light and a dark value, chosen by the system setting. */
-:root {
+/*
+ * Colours are named by role. Each has a light and a dark value, chosen by the system setting.
+ * Dialogs repeat them, because one opened from the band would otherwise inherit the band's colours.
+ */
+:root,
+dialog {
   color-scheme: light dark;
-  --page: light-dark(#eef0f4, #101114);
-  --surface: light-dark(#ffffff, #191919);
-  --ink: light-dark(#14161c, #f1f2f5);
-  --muted: light-dark(#5a6070, #a3a8b5);
-  --line: light-dark(#dadde5, #33353c);
-  --brand: light-dark(#2743c9, #2f49c4);
-  --link: light-dark(#2743c9, #9db0ff);
-  --accent: #ff5a3c;
-  --danger: light-dark(#b42318, #ff8a7a);
+  --page: light-dark(#e6ebe8, #0b1612);
+  --surface: light-dark(#ffffff, #14241d);
+  --ink: light-dark(#10211b, #f3f6f2);
+  --muted: light-dark(#4a5d54, #b3c3ba);
+  --line: light-dark(#c3cec8, #365245);
+  --brand: light-dark(#0f4a3a, #0e3b2e);
+  --accent: #ffc61a;
+  --on-accent: #10211b;
+  --danger: light-dark(#b3261e, #ff9a8c);
+  --hold-edge: light-dark(rgb(16 33 27 / 0.35), rgb(255 255 255 / 0.4));
+  /* A button under the pointer. */
+  --press: var(--ink);
+  --on-press: light-dark(#ffc61a, #10211b);
   /* Chart series. Flash and redpoint keep these colours everywhere. */
-  --flash: light-dark(#257de0, #338ced);
-  --redpoint: light-dark(#f47230, #e76624);
+  --flash: light-dark(#c99000, #bf9500);
+  --redpoint: light-dark(#c22f26, #d0403c);
+  --bar: light-dark(#1c7a5e, #4fb592);
 }
 
 @theme inline {
-  --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --font-display: 'Bowlby One', 'Arial Black', sans-serif;
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
-  --color-link: var(--link);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
-  --color-flash: var(--flash);
-  --color-redpoint: var(--redpoint);
+  --color-press: var(--press);
+  --color-on-press: var(--on-press);
 }
 
 @layer base {
   body {
-    @apply bg-page text-ink font-sans text-base antialiased;
+    @apply bg-page text-ink font-sans text-base;
   }
   h1,
   h2,
   h3 {
-    @apply font-display font-bold leading-tight;
+    @apply font-display leading-tight font-normal text-balance;
   }
   :focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
   }
   button:not(:disabled),
   select {
@@ -59,7 +66,40 @@
     margin: auto;
   }
   dialog::backdrop {
-    background: rgb(10 12 20 / 0.6);
+    background: rgb(5 16 12 / 0.7);
+  }
+}
+
+@layer components {
+  /* The green area at the top of every page. Anything inside it switches to light lettering. */
+  .band {
+    --surface: var(--brand);
+    --ink: #ffffff;
+    --muted: #cfe0d8;
+    --line: #4d8272;
+    --danger: #ffb8ae;
+    --press: #ffffff;
+    --on-press: #10211b;
+    background: var(--brand);
+    color: var(--ink);
+  }
+
+  /* A strip of tape, cut by hand at both ends. */
+  .tape {
+    position: relative;
+    isolation: isolate;
+  }
+  .tape::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--accent);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  button.tape:not(:disabled):hover::before,
+  a.tape:hover::before {
+    background: var(--press);
   }
 }
 

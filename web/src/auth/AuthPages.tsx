@@ -14,15 +14,17 @@ function AuthPage({ title, children }: { title: string; children: React.ReactNod
   if (session.status === 'loading') return <Spinner label="Signing you in" />;
 
   return (
-    <div className="grid min-h-dvh md:grid-cols-2">
-      <div className="bg-brand flex flex-col justify-end gap-8 overflow-hidden p-8 text-white md:p-12">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-[3fr_2fr] md:grid-rows-1">
+      <div className="band relative overflow-hidden">
         <Wall />
-        <p className="font-display text-6xl leading-none font-bold md:text-8xl">Allez!</p>
-        <p className="max-w-sm text-lg">Log every attempt. See what gets you up the wall.</p>
+        <div className="relative p-6 md:p-12">
+          <p className="font-display text-5xl leading-none md:text-8xl">Allez!</p>
+          <p className="mt-4 text-lg md:text-xl">Your climbs and your lifts, in one log.</p>
+        </div>
       </div>
-      <main className="bg-surface flex flex-col justify-center p-8 md:p-12">
+      <main className="bg-surface flex flex-col p-6 md:justify-center md:p-12">
         <div className="mx-auto w-full max-w-sm">
-          <h1 className="mb-6 text-4xl">{title}</h1>
+          <h1 className="mb-6 text-3xl">{title}</h1>
           {children}
         </div>
       </main>
@@ -30,28 +32,50 @@ function AuthPage({ title, children }: { title: string; children: React.ReactNod
   );
 }
 
-/** A line of holds going up the panel, in the hold colours used across the app. */
+// Every bolt sits on the grid below: 36 plus a multiple of 72.
+const HOLDS = [
+  [180, 684, 1, -8, '#ffc61a'],
+  [396, 612, 0.85, 12, '#ffc61a'],
+  [252, 468, 0.9, 170, '#ffc61a'],
+  [468, 396, 0.85, -14, '#ffc61a'],
+  [612, 252, 1.05, 186, '#ffc61a'],
+  [108, 540, 0.5, 20, '#ffffff'],
+  [540, 540, 0.55, 160, '#ffffff'],
+] as const;
+
+/** A training wall with its grid of bolt holes, a problem in yellow, and a loaded bar on the floor below. */
 function Wall() {
   return (
-    <svg viewBox="0 0 400 300" className="hidden w-full max-w-lg flex-1 md:block" aria-hidden="true">
-      <path
-        d="M70 270 150 215 125 140 225 115 300 45"
-        fill="none"
-        stroke="white"
-        strokeWidth="2"
-        strokeDasharray="6 7"
-        opacity="0.6"
-      />
-      <path d="M42 268q6-22 30-18t26 18q-4 18-28 17t-28-17z" fill="#ff5a3c" />
-      <path d="M118 214q2-24 32-24t36 22q0 20-34 22t-34-20z" fill="#fdd835" />
-      <path d="M100 142q-2-22 24-24t30 22q2 22-26 24t-28-22z" fill="#ff5a3c" />
-      <path d="M186 112q8-26 42-20t36 26q-6 18-40 16t-38-22z" fill="#fff" />
-      <path d="M262 44q6-30 42-28t38 30q-4 26-42 24t-38-26z" fill="#ff5a3c" />
-      <circle cx="302" cy="44" r="5" fill="#2743c9" />
-      <circle cx="225" cy="113" r="4" fill="#2743c9" />
-      <circle cx="127" cy="141" r="4" fill="#2743c9" />
-      <circle cx="152" cy="213" r="4" fill="#2743c9" />
-      <circle cx="70" cy="267" r="4" fill="#2743c9" />
+    <svg
+      viewBox="0 0 720 900"
+      preserveAspectRatio="xMidYMax slice"
+      className="absolute inset-0 hidden size-full md:block"
+      aria-hidden="true"
+    >
+      <defs>
+        <pattern id="bolts" width="72" height="72" patternUnits="userSpaceOnUse">
+          <circle cx="36" cy="36" r="4" fill="#09352a" />
+        </pattern>
+      </defs>
+      <rect y="216" width="720" height="564" fill="url(#bolts)" />
+      {HOLDS.map(([x, y, size, turn, fill]) => (
+        <g key={`${x} ${y}`} transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>
+          <path d="M-60 4C-62-28-34-46 2-46S64-28 60 6 28 46-4 44-58 34-60 4Z" fill={fill} />
+          <circle r="7" fill="#10211b" />
+        </g>
+      ))}
+      <rect y="780" width="720" height="120" fill="#09281f" />
+      <rect x="60" y="806" width="600" height="8" fill="#cfe0d8" />
+      {[
+        [96, 74, '#c8281f'],
+        [122, 74, '#1f5fbf'],
+        [148, 56, '#17804a'],
+        [556, 56, '#17804a'],
+        [582, 74, '#1f5fbf'],
+        [608, 74, '#c8281f'],
+      ].map(([x, r, fill]) => (
+        <rect key={x} x={x} y={810 - Number(r)} width="20" height={Number(r) * 2} rx="4" fill={String(fill)} />
+      ))}
     </svg>
   );
 }
@@ -82,7 +106,7 @@ export function LoginPage() {
       </form>
       <p className="text-muted mt-6">
         New here?{' '}
-        <Link className="text-link font-semibold underline" to="/register" state={state}>
+        <Link className="font-bold underline decoration-2 underline-offset-4" to="/register" state={state}>
           Create an account
         </Link>
       </p>
@@ -132,7 +156,7 @@ export function RegisterPage() {
       </form>
       <p className="text-muted mt-6">
         Already have an account?{' '}
-        <Link className="text-link font-semibold underline" to="/login" state={state}>
+        <Link className="font-bold underline decoration-2 underline-offset-4" to="/login" state={state}>
           Sign in
         </Link>
       </p>

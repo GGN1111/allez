@@ -2,7 +2,8 @@ import { type ClimbDto, type SessionDetail, useDeleteClimb, useDeleteSession, us
 import { formatDate, RESULT_LABELS } from '@allez/core';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, Card, ConfirmButton, Empty, GradeTag, Page, QueryView } from '../../components/ui';
+import { GradeTag } from '../../components/marks';
+import { Button, Card, ConfirmButton, Empty, Page, PageQuery } from '../../components/ui';
 import { ClimbForm } from './ClimbForm';
 import { ClimbMedia } from './ClimbMedia';
 import { SessionForm } from './SessionForm';
@@ -10,7 +11,7 @@ import { SessionForm } from './SessionForm';
 export function SessionPage() {
   const { id = '' } = useParams();
   const query = useGetSession(id);
-  return <QueryView query={query}>{(session) => <SessionView session={session} />}</QueryView>;
+  return <PageQuery query={query}>{(session) => <SessionView session={session} />}</PageQuery>;
 }
 
 function SessionView({ session }: { session: SessionDetail }) {
@@ -22,6 +23,7 @@ function SessionView({ session }: { session: SessionDetail }) {
   return (
     <Page
       title={formatDate(session.localDate)}
+      lead={`${session.gymName ?? 'Outdoors or another gym'}${session.durationMinutes ? `, ${session.durationMinutes} min` : ''}`}
       actions={
         <>
           <Button onClick={() => setDialog('add')}>Add a climb</Button>
@@ -37,10 +39,6 @@ function SessionView({ session }: { session: SessionDetail }) {
         </>
       }
     >
-      <p className="text-muted mb-2">
-        {session.gymName ?? 'Outdoors or another gym'}
-        {session.durationMinutes ? `, ${session.durationMinutes} min` : ''}
-      </p>
       {session.notes && <p className="mb-6 max-w-prose whitespace-pre-wrap">{session.notes}</p>}
       {session.climbs.length === 0 ? (
         <Empty>
@@ -48,13 +46,13 @@ function SessionView({ session }: { session: SessionDetail }) {
           <Button onClick={() => setDialog('add')}>Add a climb</Button>
         </Empty>
       ) : (
-        <ul className="grid gap-3">
-          {session.climbs.map((climb) => (
-            <li key={climb.id}>
-              <ClimbCard session={session} climb={climb} />
-            </li>
-          ))}
-        </ul>
+        <Card>
+          <ul className="divide-line divide-y-2">
+            {session.climbs.map((climb) => (
+              <ClimbRow key={climb.id} session={session} climb={climb} />
+            ))}
+          </ul>
+        </Card>
       )}
       {dialog === 'add' && <ClimbForm session={session} onClose={close} />}
       {dialog === 'edit' && <SessionForm session={session} onSaved={close} onClose={close} />}
@@ -62,29 +60,30 @@ function SessionView({ session }: { session: SessionDetail }) {
   );
 }
 
-function ClimbCard({ session, climb }: { session: SessionDetail; climb: ClimbDto }) {
+function ClimbRow({ session, climb }: { session: SessionDetail; climb: ClimbDto }) {
   const [editing, setEditing] = useState(false);
   const [showBeta, setShowBeta] = useState(false);
   const remove = useDeleteClimb();
   return (
-    <Card>
+    <li className="py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-4">
         <GradeTag grade={climb.grade} color={climb.color} />
         <div className="min-w-40 flex-1">
-          <p className="text-lg font-semibold">{climb.problemName ?? RESULT_LABELS[climb.result]}</p>
+          <p className="text-lg font-bold">{climb.problemName ?? RESULT_LABELS[climb.result]}</p>
           <p className="text-muted">
             {climb.problemName && `${RESULT_LABELS[climb.result]}, `}
             {climb.attempts} {climb.attempts === 1 ? 'attempt' : 'attempts'}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" aria-expanded={showBeta} onClick={() => setShowBeta(!showBeta)}>
+        <div className="flex flex-wrap gap-2 max-sm:-ml-2">
+          <Button variant="quiet" aria-expanded={showBeta} onClick={() => setShowBeta(!showBeta)}>
             {showBeta ? 'Hide beta' : 'Beta'}
           </Button>
-          <Button variant="secondary" onClick={() => setEditing(true)}>
+          <Button variant="quiet" onClick={() => setEditing(true)}>
             Edit
           </Button>
           <ConfirmButton
+            quiet
             label="Delete"
             title="Delete this climb?"
             body="Its beta is deleted too. This cannot be undone."
@@ -95,6 +94,6 @@ function ClimbCard({ session, climb }: { session: SessionDetail; climb: ClimbDto
       {climb.notes && <p className="mt-3 max-w-prose whitespace-pre-wrap">{climb.notes}</p>}
       {showBeta && <ClimbMedia climb={climb} />}
       {editing && <ClimbForm session={session} climb={climb} onClose={() => setEditing(false)} />}
-    </Card>
+    </li>
   );
 }

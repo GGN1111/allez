@@ -1,7 +1,7 @@
 import { register } from '@allez/api-client';
 import { useState } from 'react';
 import { signIn } from '../auth/session';
-import { Button, ErrorNotice, Field, Screen, Txt } from '../components/ui';
+import { Button, ErrorNotice, Field, Screen } from '../components/ui';
 
 export default function RegisterScreen() {
   const [displayName, setDisplayName] = useState('');
@@ -22,8 +22,7 @@ export default function RegisterScreen() {
   }
 
   return (
-    <Screen>
-      <Txt kind="title">Create an account</Txt>
+    <Screen title="Create an account">
       <Field label="Name" value={displayName} onChangeText={setDisplayName} maxLength={50} autoComplete="name" />
       <Field
         label="Email"

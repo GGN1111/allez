@@ -37,8 +37,7 @@ export default function ScanScreen() {
   }
 
   return (
-    <Screen top>
-      <Txt kind="title">Scan a problem</Txt>
+    <Screen top title="Scan a problem">
       {permission?.granted ? (
         <View style={local.frame}>
           {focused && (
@@ -77,5 +76,5 @@ export default function ScanScreen() {
 }
 
 const local = StyleSheet.create({
-  frame: { aspectRatio: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000' },
+  frame: { aspectRatio: 1, overflow: 'hidden', backgroundColor: '#000' },
 });

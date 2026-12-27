@@ -1,4 +1,4 @@
-import { errorMessages, formatGrade, holdColor } from '@allez/core';
+import { errorMessages, holdColor, holdInk } from '@allez/core';
 import type { ReactNode } from 'react';
 import {
   Alert,
@@ -15,14 +15,16 @@ import {
   type ViewProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FONT, useTheme } from './theme';
+import { holdCorners } from './marks';
+import { BandContext, FONT, useTheme } from './theme';
 
 const TEXT = {
   body: { fontFamily: FONT.regular, fontSize: 17, lineHeight: 24 },
-  label: { fontFamily: FONT.medium, fontSize: 16, lineHeight: 22 },
+  label: { fontFamily: FONT.bold, fontSize: 16, lineHeight: 22 },
   strong: { fontFamily: FONT.bold, fontSize: 18, lineHeight: 24 },
-  heading: { fontFamily: FONT.display, fontSize: 24, lineHeight: 30 },
-  title: { fontFamily: FONT.display, fontSize: 38, lineHeight: 44 },
+  heading: { fontFamily: FONT.display, fontSize: 20, lineHeight: 28 },
+  title: { fontFamily: FONT.display, fontSize: 30, lineHeight: 38 },
+  wordmark: { fontFamily: FONT.display, fontSize: 56, lineHeight: 68 },
 };
 
 export function Txt({
@@ -30,34 +32,69 @@ export function Txt({
   color = 'ink',
   style,
   ...props
-}: TextProps & { kind?: keyof typeof TEXT; color?: 'ink' | 'muted' | 'danger' | 'link' }) {
+}: TextProps & { kind?: keyof typeof TEXT; color?: 'ink' | 'muted' | 'danger' }) {
   const theme = useTheme();
-  const isHeading = kind === 'heading' || kind === 'title';
+  const isHeading = kind === 'heading' || kind === 'title' || kind === 'wordmark';
   return (
     <Text role={isHeading ? 'heading' : undefined} {...props} style={[TEXT[kind], { color: theme[color] }, style]} />
   );
 }
 
+/** The green area at the top of a screen. */
+export function Band({ children }: { children: ReactNode }) {
+  const { brand } = useTheme();
+  return (
+    <BandContext value={true}>
+      <View style={{ backgroundColor: brand }}>
+        {/* Stays green when the page is pulled down. */}
+        <View style={[styles.bandAbove, { backgroundColor: brand }]} />
+        <View style={[styles.column, styles.band]}>{children}</View>
+      </View>
+    </BandContext>
+  );
+}
+
 /** A scrolling page. "footer" stays in view, above the keyboard. */
-export function Screen({ top = false, footer, children }: { top?: boolean; footer?: ReactNode; children: ReactNode }) {
+export function Screen({
+  title,
+  titleKind = 'title',
+  lead,
+  band,
+  top = false,
+  footer,
+  children,
+}: {
+  title?: string;
+  titleKind?: 'title' | 'wordmark';
+  /** A line of facts under the title. */
+  lead?: string;
+  /** More for the green area, below the title. */
+  band?: ReactNode;
+  /** For screens without a header of their own. */
+  top?: boolean;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.page }}>
-      <ScrollView
-        style={styles.fill}
-        contentContainerStyle={[styles.page, { paddingTop: top ? insets.top + 16 : 16 }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
+      {/* Keeps the light status bar readable once the title has scrolled away. */}
+      {top && <View style={{ height: insets.top + 1, marginBottom: -1, backgroundColor: theme.brand }} />}
+      <ScrollView style={styles.fill} keyboardShouldPersistTaps="handled">
+        {title && (
+          <Band>
+            <View>
+              <Txt kind={titleKind}>{title}</Txt>
+              {lead && <Txt color="muted">{lead}</Txt>}
+            </View>
+            {band}
+          </Band>
+        )}
+        <View style={[styles.column, styles.page]}>{children}</View>
       </ScrollView>
       {footer && (
-        <View
-          style={[
-            styles.footer,
-            { backgroundColor: theme.surface, borderColor: theme.line, paddingBottom: insets.bottom + 12 },
-          ]}
-        >
+        <View style={[styles.footer, { backgroundColor: theme.surface, paddingBottom: insets.bottom + 16 }]}>
           {footer}
         </View>
       )}
@@ -67,7 +104,13 @@ export function Screen({ top = false, footer, children }: { top?: boolean; foote
 
 export function Card({ style, ...props }: ViewProps) {
   const theme = useTheme();
-  return <View {...props} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }, style]} />;
+  return <View {...props} style={[styles.card, { backgroundColor: theme.surface }, style]} />;
+}
+
+/** Tiles together on one sheet, with a line between them. */
+export function TileList({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  return <View style={[styles.list, { backgroundColor: theme.line }]}>{children}</View>;
 }
 
 export const Row = ({ style, ...props }: ViewProps) => <View {...props} style={[styles.row, style]} />;
@@ -87,29 +130,30 @@ export function Button({
 }) {
   const theme = useTheme();
   const off = busy || disabled;
+  const line = variant === 'danger' ? theme.danger : theme.ink;
   return (
-    <Pressable
-      role="button"
-      {...props}
-      disabled={off}
-      style={({ pressed }) => [
-        styles.button,
-        grow && styles.fill,
-        variant === 'primary'
-          ? { backgroundColor: theme.brand, borderColor: theme.brand }
-          : { backgroundColor: theme.surface, borderColor: variant === 'danger' ? theme.danger : theme.line },
-        { opacity: off ? 0.5 : pressed ? 0.75 : 1 },
-      ]}
-    >
-      <Text
-        style={[
-          TEXT.strong,
-          styles.center,
-          { color: variant === 'primary' ? '#fff' : variant === 'danger' ? theme.danger : theme.ink },
-        ]}
-      >
-        {busy ? 'Working…' : label}
-      </Text>
+    <Pressable role="button" {...props} disabled={off} style={[styles.button, grow && styles.fill, off && styles.off]}>
+      {({ pressed }) => (
+        <>
+          {variant === 'primary' ? (
+            <View style={[styles.tape, { backgroundColor: pressed ? theme.press : theme.accent }]} />
+          ) : (
+            <View style={[styles.outline, { borderColor: line, backgroundColor: pressed ? line : theme.surface }]} />
+          )}
+          <Text
+            style={[
+              TEXT.strong,
+              styles.center,
+              {
+                color:
+                  variant === 'primary' ? (pressed ? theme.onPress : theme.onAccent) : pressed ? theme.surface : line,
+              },
+            ]}
+          >
+            {busy ? 'Working…' : label}
+          </Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -121,11 +165,7 @@ export function Tile({ children, ...props }: Omit<PressableProps, 'style'> & { c
     <Pressable
       role="button"
       {...props}
-      style={({ pressed }) => [
-        styles.card,
-        styles.row,
-        { backgroundColor: theme.surface, borderColor: pressed ? theme.link : theme.line },
-      ]}
+      style={({ pressed }) => [styles.card, styles.row, { backgroundColor: pressed ? theme.page : theme.surface }]}
     >
       {children}
     </Pressable>
@@ -143,7 +183,7 @@ export function Field({ label, hint, ...props }: TextInputProps & { label: strin
         style={[
           TEXT.body,
           styles.input,
-          { color: theme.ink, borderColor: theme.line, backgroundColor: theme.surface },
+          { color: theme.ink, borderColor: theme.muted, backgroundColor: theme.surface },
           props.multiline && styles.multiline,
         ]}
       />
@@ -159,16 +199,20 @@ export function Choices<T extends string | number>({
   value,
   onChange,
   scroll = false,
+  holds = false,
 }: {
   label: string;
-  options: readonly { value: T; label: string; color?: string }[];
+  options: readonly { value: T; label: string }[];
   value: T | null;
   onChange: (value: T) => void;
   scroll?: boolean;
+  /** Shapes the options like holds. "colored" also fills each with the hold colour it is named after. */
+  holds?: boolean | 'colored';
 }) {
   const theme = useTheme();
-  const chips = options.map((option) => {
+  const chips = options.map((option, i) => {
     const selected = option.value === value;
+    const colored = holds === 'colored';
     return (
       <Pressable
         key={option.value}
@@ -178,14 +222,24 @@ export function Choices<T extends string | number>({
         onPress={() => onChange(option.value)}
         style={[
           styles.chip,
-          {
-            backgroundColor: selected ? theme.brand : theme.surface,
-            borderColor: selected ? theme.brand : theme.line,
-          },
+          holds && holdCorners(i, 48 / 44),
+          colored
+            ? { backgroundColor: holdColor(option.label), borderColor: theme.holdEdge }
+            : {
+                backgroundColor: selected ? theme.ink : theme.surface,
+                borderColor: selected ? theme.ink : theme.muted,
+              },
         ]}
       >
-        {option.color && <View style={[styles.dot, { backgroundColor: option.color, borderColor: theme.line }]} />}
-        <Text style={[TEXT.strong, { color: selected ? '#fff' : theme.ink }]}>{option.label}</Text>
+        <Text
+          style={[
+            TEXT.strong,
+            { color: colored ? holdInk(option.label) : selected ? theme.surface : theme.ink },
+            colored && selected && styles.underlined,
+          ]}
+        >
+          {colored && selected ? `✓ ${option.label}` : option.label}
+        </Text>
       </Pressable>
     );
   });
@@ -262,21 +316,6 @@ export function ErrorNotice({ error }: { error: unknown }) {
   );
 }
 
-/** Like the taped label beside a start hold: the hold colour, then the grade. */
-export function GradeTag({ grade, color }: { grade: number; color?: string | null }) {
-  const theme = useTheme();
-  return (
-    <View
-      accessible
-      aria-label={formatGrade(grade) + (color ? `, ${color} holds` : '')}
-      style={[styles.tag, { borderColor: theme.line, backgroundColor: theme.surface }]}
-    >
-      {color && <View style={{ width: 12, backgroundColor: holdColor(color) }} />}
-      <Text style={[styles.tagText, { color: theme.ink }]}>{formatGrade(grade)}</Text>
-    </View>
-  );
-}
-
 export function confirmDelete(title: string, message: string, onDelete: () => void, action = 'Delete') {
   Alert.alert(title, message, [
     { text: 'Cancel', style: 'cancel' },
@@ -287,38 +326,33 @@ export function confirmDelete(title: string, message: string, onDelete: () => vo
 export const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { textAlign: 'center' },
-  page: { paddingHorizontal: 16, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12, gap: 12 },
-  card: { borderWidth: 1, borderRadius: 8, padding: 16, gap: 12 },
+  column: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 16 },
+  band: { paddingTop: 16, paddingBottom: 24, gap: 16 },
+  bandAbove: { position: 'absolute', left: 0, right: 0, top: -600, height: 600 },
+  page: { paddingTop: 16, paddingBottom: 32, gap: 16 },
+  footer: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
+  card: { padding: 16, gap: 12 },
+  list: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  button: {
-    minHeight: 48,
-    minWidth: 48,
-    borderRadius: 6,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    justifyContent: 'center',
-  },
+  button: { minHeight: 48, minWidth: 48, paddingHorizontal: 16, paddingVertical: 10, justifyContent: 'center' },
+  off: { opacity: 0.5 },
+  // A strip of tape. The slant reaches 4 pixels out on both sides.
+  tape: { position: 'absolute', top: 0, bottom: 0, left: 4, right: 4, transform: [{ skewX: '-8deg' }] },
+  outline: { ...StyleSheet.absoluteFill, borderWidth: 2 },
   field: { gap: 6 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10 },
+  input: { minHeight: 48, borderWidth: 2, paddingHorizontal: 12, paddingVertical: 10 },
   multiline: { minHeight: 88, textAlignVertical: 'top' },
   chips: { flexDirection: 'row', gap: 8 },
   wrap: { flexWrap: 'wrap' },
   chip: {
     minHeight: 48,
-    minWidth: 48,
+    minWidth: 56,
     paddingHorizontal: 14,
-    borderWidth: 1,
-    borderRadius: 6,
-    flexDirection: 'row',
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
   },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1 },
+  underlined: { textDecorationLine: 'underline' },
   stepValue: { minWidth: 36, textAlign: 'center' },
-  notice: { borderWidth: 1, borderRadius: 6, padding: 12 },
-  tag: { flexDirection: 'row', height: 38, borderWidth: 1, borderRadius: 4, overflow: 'hidden' },
-  tagText: { fontFamily: FONT.display, fontSize: 22, lineHeight: 34, minWidth: 44, textAlign: 'center' },
+  notice: { borderWidth: 2, padding: 12 },
 });

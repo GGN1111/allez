@@ -93,7 +93,7 @@ export function SetForm({
                     />
                   </Field>
                 )}
-                <Field label="Effort, RPE 1–10">
+                <Field label="Effort, RPE 1 to 10">
                   <Input name="rpe" type="number" min={1} max={10} step={0.5} defaultValue={template?.rpe ?? ''} />
                 </Field>
               </div>

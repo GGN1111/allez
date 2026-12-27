@@ -11,14 +11,14 @@
     "ios": { "bundleIdentifier": "com.ggn1111.allez", "supportsTablet": true },
     "android": {
       "package": "com.ggn1111.allez",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#2743c9" }
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0f4a3a" }
     },
     "plugins": [
       "expo-router",
       "expo-background-task",
       "expo-sqlite",
       ["expo-secure-store", { "faceIDPermission": false }],
-      ["expo-splash-screen", { "image": "./assets/adaptive-icon.png", "imageWidth": 240, "backgroundColor": "#2743c9" }],
+      ["expo-splash-screen", { "image": "./assets/adaptive-icon.png", "imageWidth": 240, "backgroundColor": "#0f4a3a" }],
       [
         "expo-camera",
         {

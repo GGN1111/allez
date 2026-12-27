@@ -1,5 +1,5 @@
 import { useAdminGetWalls, useGetActiveProblems } from '@allez/api-client';
-import { formatGrade, holdColor } from '@allez/core';
+import { formatGrade, holdColor, holdShape } from '@allez/core';
 import { QRCodeSVG } from 'qrcode.react';
 import { useParams, useSearchParams } from 'react-router';
 import { Button, Empty, Field, Page, QueryView, Select } from '../../components/ui';
@@ -16,12 +16,9 @@ export function LabelsPage() {
 
   return (
     <Page
-      title={<span className="print:hidden">QR labels</span>}
-      actions={
-        <span className="print:hidden">
-          <Button onClick={() => window.print()}>Print</Button>
-        </span>
-      }
+      title="QR labels"
+      lead={`Codes open ${PUBLIC_URL}`}
+      actions={<Button onClick={() => window.print()}>Print</Button>}
     >
       <div className="mb-6 max-w-xs print:hidden">
         <Field label="Wall">
@@ -37,7 +34,6 @@ export function LabelsPage() {
             ))}
           </Select>
         </Field>
-        <p className="text-muted mt-3">Codes open {PUBLIC_URL}</p>
       </div>
       <QueryView query={problems}>
         {(all) => {
@@ -49,22 +45,33 @@ export function LabelsPage() {
                 // Always black on white: scanners need the contrast, and so does paper.
                 <li
                   key={p.id}
-                  className="flex break-inside-avoid items-center gap-4 rounded-lg border-2 border-black bg-white p-4 text-black"
+                  className="flex break-inside-avoid items-center gap-4 border-2 border-black bg-white p-4 text-black"
                 >
-                  <QRCodeSVG value={`${PUBLIC_URL}/p/${p.shortCode}`} size={120} level="M" marginSize={2} title={`QR code for ${p.shortCode}`} />
+                  <QRCodeSVG
+                    value={`${PUBLIC_URL}/p/${p.shortCode}`}
+                    size={120}
+                    level="M"
+                    marginSize={2}
+                    title={`QR code for ${p.shortCode}`}
+                  />
                   <div className="min-w-0">
-                    <p className="font-display flex items-center gap-2 text-5xl leading-none font-bold">
+                    <p className="font-display flex items-center gap-3 text-4xl leading-none">
                       {formatGrade(p.grade)}
                       <span
-                        className="size-6 rounded-full border border-black print:[print-color-adjust:exact]"
-                        style={{ background: holdColor(p.color) }}
+                        className="h-8 w-10 border-2 border-black print:[print-color-adjust:exact]"
+                        style={{
+                          background: holdColor(p.color),
+                          borderRadius: holdShape(p.grade)
+                            .map((r) => `${r}px`)
+                            .join(' '),
+                        }}
                       />
                     </p>
-                    <p className="mt-2 font-semibold">{p.name ?? p.color}</p>
+                    <p className="mt-2 font-bold">{p.name ?? p.color}</p>
                     <p>
                       {p.wallName}, {p.setterName}
                     </p>
-                    <p className="font-semibold tracking-wide">{p.shortCode}</p>
+                    <p className="font-bold tracking-wide">{p.shortCode}</p>
                   </div>
                 </li>
               ))}

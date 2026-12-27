@@ -1,8 +1,10 @@
 import { formatDate, today } from '@allez/core';
 import { router } from 'expo-router';
 import { View } from 'react-native';
+import { SetTag } from '../../components/marks';
 import { SyncStatus } from '../../components/SyncStatus';
-import { Button, Screen, styles, Tile, Txt } from '../../components/ui';
+import { ThisWeek } from '../../components/ThisWeek';
+import { Button, Screen, styles, Tile, TileList, Txt } from '../../components/ui';
 import { useLogs, useStore } from '../../db/hooks';
 import type { LogStore } from '../../db/LogStore';
 
@@ -19,22 +21,23 @@ export default function TrainScreen() {
   }
 
   return (
-    <Screen top>
-      <Txt kind="title">Train</Txt>
+    <Screen top title="Train" band={<ThisWeek />}>
       <SyncStatus />
       <Button label="Start workout" onPress={start} />
       {workouts.length === 0 && <Txt color="muted">Strength, core and hangboard work goes here.</Txt>}
-      {workouts.map((w) => (
-        <Tile key={w.id} onPress={() => router.push(`/workout/${w.id}`)}>
-          <View style={styles.fill}>
-            <Txt kind="strong">{w.data.title ?? 'Workout'}</Txt>
-            <Txt color="muted">{formatDate(w.data.localDate)}</Txt>
-          </View>
-          <Txt kind="strong">
-            {w.sets} {w.sets === 1 ? 'set' : 'sets'}
-          </Txt>
-        </Tile>
-      ))}
+      <TileList>
+        {workouts.map((w) => (
+          <Tile key={w.id} onPress={() => router.push(`/workout/${w.id}`)}>
+            <SetTag count={w.sets} />
+            <View style={styles.fill}>
+              <Txt kind="strong">{w.data.title ?? 'Workout'}</Txt>
+              <Txt color="muted">
+                {formatDate(w.data.localDate)}, {w.sets} {w.sets === 1 ? 'set' : 'sets'}
+              </Txt>
+            </View>
+          </Tile>
+        ))}
+      </TileList>
     </Screen>
   );
 }

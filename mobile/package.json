@@ -12,8 +12,8 @@
   "dependencies": {
     "@allez/api-client": "*",
     "@allez/core": "*",
-    "@expo-google-fonts/barlow": "^0.4.1",
-    "@expo-google-fonts/barlow-condensed": "^0.4.1",
+    "@expo-google-fonts/atkinson-hyperlegible": "^0.4.1",
+    "@expo-google-fonts/bowlby-one": "^0.4.1",
     "@tanstack/react-query": "^5.108.11",
     "expo": "~58.1.5",
     "expo-background-task": "~58.0.16",
@@ -28,7 +28,6 @@
     "expo-splash-screen": "~58.0.16",
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
-    "expo-symbols": "~58.0.5",
     "expo-task-manager": "~58.0.17",
     "react": "19.3.0",
     "react-native": "0.88.2",
