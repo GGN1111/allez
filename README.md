@@ -1,8 +1,72 @@
 # Allez!
 
+[![CI](https://github.com/GGN1111/allez/actions/workflows/ci.yml/badge.svg)](https://github.com/GGN1111/allez/actions/workflows/ci.yml)
+
 A bouldering and fitness progression tracker: an ASP.NET Core API, a React web app and an offline-first Expo mobile app.
 
-**Status:** the backend, web app and mobile app are feature complete.
+- **Climbers** log sessions, climbs and workouts, and see their progress by grade and week.
+- **On the phone**, everything can be logged without a signal and syncs later. Scanning the QR label on a wall opens that problem.
+- **Admins** manage gyms, walls and problems, print QR labels and moderate beta photos and videos.
+
+| Part | Built with |
+|---|---|
+| API | .NET 10, EF Core, PostgreSQL, ASP.NET Core Identity, FluentValidation |
+| Web | React, TypeScript, Vite, Tailwind, TanStack Query, Recharts |
+| Mobile | React Native, Expo Router, SQLite |
+| Tooling | npm workspaces, OpenAPI client generation, Docker, GitHub Actions |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph clients[Clients]
+    web["Web app<br/>React"]
+    subgraph phone[Mobile app]
+      screens["Screens<br/>Expo Router"] <--> sqlite[("SQLite<br/>on the phone")]
+      sqlite <--> engine["Sync engine"]
+    end
+  end
+
+  subgraph api[ASP.NET Core API]
+    endpoints["Api<br/>endpoints, auth, rate limits"] --> application["Application<br/>feature services, validation"]
+    application --> domain["Domain<br/>entities and rules"]
+    infrastructure["Infrastructure<br/>EF Core, Identity, S3"] -. implements .-> application
+  end
+
+  web -->|"JSON over HTTP"| endpoints
+  engine -->|"POST /api/v1/sync"| endpoints
+  infrastructure --> db[("PostgreSQL")]
+  infrastructure --> storage[("S3-compatible<br/>storage")]
+  web -->|"photos and videos,<br/>signed URLs"| storage
+```
+
+Both apps use a TypeScript client generated from the API's OpenAPI contract, plus a small shared package for grades and dates.
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| The phone reads and writes only its own database | Gyms often have a poor signal, so logging must never wait for the network |
+| Sync uses a server counter, not timestamps, to find changes | A wrong phone clock cannot cause missed changes |
+| The last edit wins, and a deletion always wins | Logs belong to one person, so merging individual fields is not worth the complexity |
+| The API contract is a committed file, checked by a test | A breaking change shows up in review and fails the type check in both apps |
+| Media goes straight to storage through signed URLs | Large videos do not pass through the API |
+| Feature services instead of a mediator or repositories | EF Core already is a repository, and the extra layers would add no value here |
+
+## Quick start with Docker
+
+You need [Docker](https://www.docker.com/products/docker-desktop/) and the [.NET 10 SDK](https://dotnet.microsoft.com/download), which the setup script uses to store local secrets.
+
+```powershell
+git clone https://github.com/GGN1111/allez.git
+cd allez
+./scripts/setup-dev.ps1       # creates .env with random passwords
+docker compose up --build
+```
+
+Open <http://localhost:3000>. The API documentation is at <http://localhost:8080/swagger>, and the admin login is in `.env`.
+
+To work on the code, run each part on its own as described below.
 
 ## Run the backend
 
@@ -40,14 +104,6 @@ Scan the code in the terminal: with the Camera app on iOS, or inside Expo Go on 
 
 A release build talks to the API directly and needs its address in `EXPO_PUBLIC_API_URL`.
 
-## Run everything in Docker
-
-```powershell
-docker compose up --build
-```
-
-Open <http://localhost:3000>. The API documentation is at <http://localhost:8080/swagger>.
-
 ## Test
 
 ```powershell
@@ -56,6 +112,8 @@ npm run check    # web and mobile: types, lint and tests
 ```
 
 Integration tests need the database and storage running. They use a temporary database and bucket, and delete both afterwards.
+
+GitHub Actions runs all of this on every push to `main` and every pull request. It also bundles the mobile app for iOS and Android, and starts the full Docker stack and signs in through it.
 
 `packages/api-client/openapi.json` is the contract the web and mobile clients are generated from. A test fails if the API changes without it. To accept a change:
 
