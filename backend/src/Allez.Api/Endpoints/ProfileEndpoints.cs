@@ -22,9 +22,10 @@ public static class ProfileEndpoints
                     ?? throw new UnauthorizedException(AccountGone)))
             .WithName("GetProfile");
 
-        group.MapPatch("/", async Task<Ok<UserInfo>> (
-                UpdateProfileRequest request, ClaimsPrincipal principal, IIdentityService identity) =>
-                TypedResults.Ok(await identity.UpdateDisplayNameAsync(principal.GetUserId(), request.DisplayName.Trim())
+        group.MapPut("/", async Task<Ok<UserInfo>> (
+                UpdateProfileRequest request, ClaimsPrincipal principal, IIdentityService identity, CancellationToken ct) =>
+                TypedResults.Ok(await identity.UpdateProfileAsync(
+                        principal.GetUserId(), request.DisplayName.Trim(), request.HomeGymId, ct)
                     ?? throw new UnauthorizedException(AccountGone)))
             .Validate<UpdateProfileRequest>()
             .WithName("UpdateProfile");

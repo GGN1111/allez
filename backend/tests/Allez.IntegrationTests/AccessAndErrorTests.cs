@@ -82,7 +82,7 @@ public class AccessAndErrorTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var auth = await factory.RegisterAsync(_client);
         var client = factory.CreateClient(auth.AccessToken);
 
-        var updated = await (await client.PatchAsJsonAsync("/api/v1/me", new { displayName = " Sam " }))
+        var updated = await (await client.PutAsJsonAsync("/api/v1/me", new { displayName = " Sam " }))
             .Content.ReadFromJsonAsync<UserInfo>();
 
         Assert.Equal("Sam", updated!.DisplayName);

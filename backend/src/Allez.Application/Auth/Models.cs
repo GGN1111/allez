@@ -4,9 +4,10 @@ public sealed record RegisterRequest(string Email, string Password, string Displ
 
 public sealed record LoginRequest(string Email, string Password);
 
-public sealed record UpdateProfileRequest(string DisplayName);
+public sealed record UpdateProfileRequest(string DisplayName, Guid? HomeGymId);
 
-public sealed record UserInfo(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles);
+public sealed record UserInfo(
+    Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, Guid? HomeGymId = null);
 
 public sealed record AccessToken(string Value, DateTimeOffset ExpiresAt);
 

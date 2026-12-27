@@ -68,12 +68,17 @@ public sealed class IdentityService(UserManager<ApplicationUser> users, AppDbCon
     public async Task<UserInfo?> FindAsync(Guid userId) =>
         await users.FindByIdAsync(userId.ToString()) is { } user ? await ToInfoAsync(user) : null;
 
-    public async Task<UserInfo?> UpdateDisplayNameAsync(Guid userId, string displayName)
+    public async Task<UserInfo?> UpdateProfileAsync(
+        Guid userId, string displayName, Guid? homeGymId, CancellationToken ct)
     {
+        if (homeGymId is not null && !await db.Gyms.AnyAsync(g => g.Id == homeGymId, ct))
+            throw Validation.Error(nameof(UpdateProfileRequest.HomeGymId), "This gym does not exist.");
+
         if (await users.FindByIdAsync(userId.ToString()) is not { } user)
             return null;
 
         user.DisplayName = displayName;
+        user.HomeGymId = homeGymId;
         EnsureSucceeded(await users.UpdateAsync(user));
         return await ToInfoAsync(user);
     }
@@ -81,7 +86,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> users, AppDbCon
     public Task<int> CountUsersAsync(CancellationToken ct) => users.Users.CountAsync(ct);
 
     private async Task<UserInfo> ToInfoAsync(ApplicationUser user) =>
-        new(user.Id, user.Email!, user.DisplayName, [.. await users.GetRolesAsync(user)]);
+        new(user.Id, user.Email!, user.DisplayName, [.. await users.GetRolesAsync(user)], user.HomeGymId);
 
     private static void EnsureSucceeded(IdentityResult result)
     {

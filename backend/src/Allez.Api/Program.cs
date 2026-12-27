@@ -11,6 +11,7 @@ builder.Services
     .AddInfrastructure()
     .AddJwtAuth()
     .AddRateLimits()
+    .AddJson()
     .AddSwagger()
     .AddProblemDetails()
     .AddExceptionHandler<GlobalExceptionHandler>();
@@ -34,6 +35,7 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
 app.MapProfileEndpoints();
+app.MapGymEndpoints();
 app.MapAdminEndpoints();
 
 await app.Services.InitializeDatabaseAsync(app.Configuration);

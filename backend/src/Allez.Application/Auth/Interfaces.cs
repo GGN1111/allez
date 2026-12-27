@@ -9,7 +9,7 @@ public interface IIdentityService
     /// <summary>Returns null for an unknown email, a wrong password or a locked account.</summary>
     Task<UserInfo?> ValidateCredentialsAsync(string email, string password);
     Task<UserInfo?> FindAsync(Guid userId);
-    Task<UserInfo?> UpdateDisplayNameAsync(Guid userId, string displayName);
+    Task<UserInfo?> UpdateProfileAsync(Guid userId, string displayName, Guid? homeGymId, CancellationToken ct);
     Task<int> CountUsersAsync(CancellationToken ct);
 }
 

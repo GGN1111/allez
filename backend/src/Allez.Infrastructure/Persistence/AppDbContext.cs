@@ -1,6 +1,7 @@
 using Allez.Application.Common;
 using Allez.Domain.Auth;
 using Allez.Domain.Common;
+using Allez.Domain.Gyms;
 using Allez.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -12,6 +13,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IAppDbContext
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Gym> Gyms => Set<Gym>();
+    public DbSet<Wall> Walls => Set<Wall>();
+    public DbSet<Problem> Problems => Set<Problem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -62,6 +62,16 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return client;
     }
 
+    public async Task<HttpClient> CreateUserClientAsync() =>
+        CreateClient((await RegisterAsync(CreateClient())).AccessToken);
+
+    public async Task<HttpClient> CreateAdminClientAsync()
+    {
+        var login = await CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { email = AdminEmail, password = Password });
+        login.EnsureSuccessStatusCode();
+        return CreateClient((await login.Content.ReadFromJsonAsync<AuthResponse>())!.AccessToken);
+    }
+
     public async Task WithDbAsync(Func<AppDbContext, Task> action)
     {
         await using var scope = Services.CreateAsyncScope();
