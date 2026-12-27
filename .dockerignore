@@ -1,0 +1,10 @@
+# For the web image, which builds from the repository root. The API has its own in backend/.
+*
+!package.json
+!package-lock.json
+!packages
+!web
+**/node_modules
+**/dist
+**/generated
+**/.env*

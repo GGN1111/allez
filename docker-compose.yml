@@ -36,6 +36,7 @@ services:
     build: ./backend
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true" # Requests arrive through the web proxy
       ConnectionStrings__Default: Host=db;Database=allez;Username=allez;Password=${POSTGRES_PASSWORD}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Run scripts/setup-dev.ps1 first}
       Storage__ServiceUrl: http://storage:9000
@@ -51,6 +52,18 @@ services:
         condition: service_healthy
       storage:
         condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      API_URL: http://api:8080
+      STORAGE_URL: http://localhost:9000
+    ports:
+      - "127.0.0.1:3000:8080"
+    depends_on:
+      - api
 
 volumes:
   db-data:

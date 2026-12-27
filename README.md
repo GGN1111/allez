@@ -2,7 +2,7 @@
 
 A bouldering and fitness progression tracker: an ASP.NET Core API, a React web app and an offline-first Expo mobile app.
 
-**Status:** the backend is feature complete. The web and mobile apps come next.
+**Status:** the backend and web app are feature complete. The mobile app comes next.
 
 ## Run the backend
 
@@ -16,12 +16,30 @@ dotnet run --project backend/src/Allez.Api
 
 Open <http://localhost:5080/swagger>. The admin login is in `.env`.
 
-To run everything in Docker instead, use `docker compose up --build` and open <http://localhost:8080/swagger>.
+## Run the web app
+
+You need [Node.js 24](https://nodejs.org/). Keep the backend running, then:
+
+```powershell
+npm install        # also generates the API client
+npm run dev:web
+```
+
+Open <http://localhost:5173>. Register to use it as a climber, or sign in with the admin login from `.env` to manage gyms.
+
+## Run everything in Docker
+
+```powershell
+docker compose up --build
+```
+
+Open <http://localhost:3000>. The API documentation is at <http://localhost:8080/swagger>.
 
 ## Test
 
 ```powershell
 dotnet test backend/Allez.sln
+npm run check    # web: types, lint and tests
 ```
 
 Integration tests need the database and storage running. They use a temporary database and bucket, and delete both afterwards.
@@ -30,6 +48,7 @@ Integration tests need the database and storage running. They use a temporary da
 
 ```powershell
 $env:UPDATE_OPENAPI = 1; dotnet test backend/Allez.sln --filter OpenApiTests; $env:UPDATE_OPENAPI = $null
+npm run generate
 ```
 
 ## How offline sync works
@@ -40,6 +59,23 @@ The mobile app creates ids on the device, saves locally, and sends its changes t
 - The cursor is a per-user counter set by the server, so a wrong phone clock cannot cause missed changes.
 - Each row is accepted or rejected on its own, and sending the same change twice is harmless.
 - Web edits use the same write path, so they reach the phone too.
+
+## Web app
+
+React, TypeScript, Tailwind, TanStack Query and Recharts, in `web/src`:
+
+| Folder | Contents |
+|---|---|
+| `features` | One folder per area: dashboard, sessions, workouts, problems, profile, admin |
+| `auth` | Session, sign-in pages and route guards |
+| `components`, `lib` | Shared interface parts and helpers |
+
+- API types and hooks are generated from the contract, so a breaking API change fails the type check.
+- The access token stays in memory. The refresh token is an HttpOnly cookie that scripts cannot read.
+- Route guards only decide what to show. The API enforces every permission.
+- Photos and videos go straight from the browser to storage.
+
+QR labels open `/p/{code}` on the address the web app is served from. For a real deployment, build the image with `--build-arg VITE_PUBLIC_URL=https://your-domain`, so labels printed from any address stay valid.
 
 ## Backend structure
 
