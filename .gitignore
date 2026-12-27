@@ -492,3 +492,6 @@ dist/
 # The .NET template ignores these names, but here they hold source code
 !/backend/src/*/Logs/
 !/packages/*
+
+# Generated from packages/api-client/openapi.json on npm install
+packages/api-client/src/generated/

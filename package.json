@@ -1,0 +1,13 @@
+{
+  "name": "allez-app",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "web"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "generate": "npm run generate -w @allez/api-client",
+    "dev:web": "npm run dev -w @allez/web",
+    "build:web": "npm run build -w @allez/web",
+    "check": "npm run typecheck -w @allez/web && npm run lint -w @allez/web && npm test -w @allez/web"
+  }
+}
