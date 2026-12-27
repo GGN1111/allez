@@ -178,3 +178,7 @@ React Native with Expo and Expo Router, in `mobile/src`:
 | `Allez.Application` | Feature services, validators and interfaces |
 | `Allez.Infrastructure` | EF Core, Identity, tokens and media storage |
 | `Allez.Api` | Endpoints, middleware and configuration |
+
+## License
+
+All rights reserved. You may read the code and run it privately to evaluate it. Commercial use, redistribution and derivative works need written permission. See [LICENSE](LICENSE).
