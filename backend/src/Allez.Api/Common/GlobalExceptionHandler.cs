@@ -3,6 +3,7 @@ using Allez.Application.Common;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Allez.Api.Common;
 
@@ -23,6 +24,11 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problems, ILog
             UnauthorizedException e => new ProblemDetails { Status = 401, Detail = e.Message },
             NotFoundException e => new ProblemDetails { Status = 404, Detail = e.Message },
             ConflictException e => new ProblemDetails { Status = 409, Detail = e.Message },
+            DbUpdateConcurrencyException => new ProblemDetails
+            {
+                Status = 409,
+                Detail = "This was changed by another request. Reload and try again.",
+            },
             // Never leak internals. The traceId in the response links to the log entry.
             _ => new ProblemDetails { Status = 500, Detail = "An unexpected error occurred." },
         };

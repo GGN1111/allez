@@ -3,6 +3,7 @@ using Allez.Domain.Auth;
 using Allez.Domain.Common;
 using Allez.Domain.Gyms;
 using Allez.Domain.Logs;
+using Allez.Domain.Media;
 using Allez.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -23,6 +24,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutSet> WorkoutSets => Set<WorkoutSet>();
     public DbSet<Exercise> Exercises => Set<Exercise>();
+    public DbSet<BetaMedia> BetaMedia => Set<BetaMedia>();
+    public DbSet<MediaReport> MediaReports => Set<MediaReport>();
     public DbSet<UserSyncState> UserSyncStates => Set<UserSyncState>();
 
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct) =>

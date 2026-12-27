@@ -2,18 +2,22 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Allez.Api.Endpoints;
 using Allez.Infrastructure.Persistence;
+using Allez.Infrastructure.Storage;
+using Amazon.Runtime;
+using Amazon.S3;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Npgsql;
 
 namespace Allez.IntegrationTests;
 
 /// <summary>
-/// Runs the real API against a temporary PostgreSQL database, dropped afterwards.
-/// The server comes from ConnectionStrings__Default (CI) or the API's user secrets (local).
+/// Runs the real API against a temporary PostgreSQL database and storage bucket, both deleted afterwards.
+/// Servers and credentials come from environment variables (CI) or the API's user secrets (local).
 /// </summary>
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -21,6 +25,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Password = "correct horse battery";
 
     private readonly string _database = $"allez_test_{Guid.NewGuid():N}";
+
+    private string Bucket => _database.Replace('_', '-');
 
     protected virtual int AuthRequestsPerMinute => 10_000;
 
@@ -39,6 +45,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:SigningKey", "integration-tests-only-signing-key-0123456789");
         builder.UseSetting("Seed:AdminEmail", AdminEmail);
         builder.UseSetting("Seed:AdminPassword", Password);
+        builder.UseSetting("Storage:Bucket", Bucket);
         builder.UseSetting("RateLimiting:AuthRequestsPerMinute", AuthRequestsPerMinute.ToString());
     }
 
@@ -85,9 +92,25 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return Task.CompletedTask;
     });
 
+    private async Task DeleteBucketAsync()
+    {
+        var options = Services.GetRequiredService<IOptions<StorageOptions>>().Value;
+        Assert.Equal(Bucket, options.Bucket);
+        using var s3 = new AmazonS3Client(
+            new BasicAWSCredentials(options.AccessKey, options.SecretKey),
+            new AmazonS3Config
+            {
+                ServiceURL = options.ServiceUrl, AuthenticationRegion = options.Region, ForcePathStyle = true,
+            });
+        foreach (var item in (await s3.ListObjectsV2Async(new() { BucketName = Bucket })).S3Objects ?? [])
+            await s3.DeleteObjectAsync(Bucket, item.Key);
+        await s3.DeleteBucketAsync(Bucket);
+    }
+
     async Task IAsyncLifetime.DisposeAsync()
     {
         await WithDbAsync(db => db.Database.EnsureDeletedAsync());
+        await DeleteBucketAsync();
         await base.DisposeAsync();
     }
 }

@@ -1,6 +1,7 @@
 using Allez.Domain.Auth;
 using Allez.Domain.Gyms;
 using Allez.Domain.Logs;
+using Allez.Domain.Media;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -19,6 +20,8 @@ public interface IAppDbContext
     DbSet<Workout> Workouts { get; }
     DbSet<WorkoutSet> WorkoutSets { get; }
     DbSet<Exercise> Exercises { get; }
+    DbSet<BetaMedia> BetaMedia { get; }
+    DbSet<MediaReport> MediaReports { get; }
     DbSet<UserSyncState> UserSyncStates { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);

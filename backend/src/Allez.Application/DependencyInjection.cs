@@ -2,6 +2,7 @@ using Allez.Application.Analytics;
 using Allez.Application.Auth;
 using Allez.Application.Gyms;
 using Allez.Application.Logs;
+using Allez.Application.Media;
 using Allez.Application.Sync;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,8 @@ public static class DependencyInjection
         services.AddScoped<LogService>();
         services.AddScoped<SyncService>();
         services.AddScoped<AnalyticsService>();
+        services.AddScoped<MediaService>();
+        services.AddScoped<MediaCleanup>();
         return services;
     }
 }
