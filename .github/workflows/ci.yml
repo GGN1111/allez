@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Test values for docker-compose.yml. The containers only exist while the job runs.
+env:
+  POSTGRES_PASSWORD: ci-only-password
+  JWT_SIGNING_KEY: ci-only-signing-key-0123456789-0123456789
+  STORAGE_SECRET_KEY: ci-only-storage-key
+  ADMIN_EMAIL: admin@test.local
+  ADMIN_PASSWORD: ci-only-admin-password
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Start PostgreSQL and storage
+        run: docker compose up -d --wait db storage
+      - name: Build
+        run: dotnet build backend/Allez.sln -c Release
+      - name: Unit and integration tests
+        run: dotnet test backend/Allez.sln -c Release --no-build
+        env:
+          ConnectionStrings__Default: Host=localhost;Port=5433;Database=allez;Username=allez;Password=${{ env.POSTGRES_PASSWORD }}
+          Storage__AccessKey: allez
+          Storage__SecretKey: ${{ env.STORAGE_SECRET_KEY }}
+
+  web:
+    name: Web checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci # also generates the API client from the contract
+      - run: npm run check:web
+      - run: npm run build:web
+
+  mobile:
+    name: Mobile checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check:mobile
+      - name: Bundle for iOS and Android
+        run: npx expo export --platform all
+        working-directory: mobile
+        env:
+          EXPO_NO_TELEMETRY: 1
+
+  docker:
+    name: Docker stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start everything
+        run: docker compose up -d --build
+      - name: Sign in through the web server
+        run: |
+          curl -fsS -o /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/health
+          curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:3000 | grep -q 'id="root"'
+          curl -fsS -o /dev/null http://localhost:3000/api/v1/auth/login \
+            --json "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASSWORD\"}"
+      - name: Show logs
+        if: failure()
+        run: docker compose logs --tail 100
