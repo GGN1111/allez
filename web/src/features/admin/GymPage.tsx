@@ -8,12 +8,11 @@ import {
   useResetWall,
   type WallDto,
 } from '@allez/api-client';
+import { formatDate, formatGrade } from '@allez/core';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { Button, ButtonLink, Card, ConfirmButton, Empty, Field, GradeTag, Page, Pager, QueryView, Select } from '../../components/ui';
-import { formatGrade } from '../../lib/climbing';
-import { formatDate } from '../../lib/dates';
 import { GymForm } from './GymsPage';
 import { ProblemForm } from './ProblemForm';
 import { WallForm } from './WallForm';

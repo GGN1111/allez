@@ -1,9 +1,8 @@
 import { useGetActiveProblems, useGetGyms } from '@allez/api-client';
+import { formatDate, formatGrade } from '@allez/core';
 import { Link, useSearchParams } from 'react-router';
 import { useUser } from '../../auth/session';
 import { Empty, Field, GradeTag, Page, QueryView, Select } from '../../components/ui';
-import { formatGrade } from '../../lib/climbing';
-import { formatDate } from '../../lib/dates';
 
 export function ProblemsPage() {
   const user = useUser();

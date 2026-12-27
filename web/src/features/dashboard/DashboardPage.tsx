@@ -1,10 +1,9 @@
 import { useGetGradePyramid, useGetSendRate, useGetStreaks, useGetVolume } from '@allez/api-client';
+import { formatGrade, formatPercent, today, weeksAgo } from '@allez/core';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { useUser } from '../../auth/session';
 import { ButtonLink, Card, Empty, QueryView } from '../../components/ui';
-import { formatGrade, formatPercent } from '../../lib/climbing';
-import { today, weeksAgo } from '../../lib/dates';
 import { GradePyramid, WeeklyChart } from './charts';
 
 const RANGES = [

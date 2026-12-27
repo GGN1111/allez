@@ -1,8 +1,8 @@
 import { type SessionDetail, useCreateSession, useGetGyms, useUpdateSession } from '@allez/api-client';
+import { today } from '@allez/core';
 import type { FormEvent } from 'react';
 import { useUser } from '../../auth/session';
 import { Dialog, ErrorNotice, Field, FormActions, Input, Select, Spinner, TextArea } from '../../components/ui';
-import { today } from '../../lib/dates';
 import { formNumber, formOptional, formText } from '../../lib/forms';
 
 /** Creates a session, or edits the one it is given. */

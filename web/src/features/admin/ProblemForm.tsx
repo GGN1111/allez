@@ -1,9 +1,8 @@
 import { type ProblemDto, useCreateProblem, useUpdateProblem, type WallDto } from '@allez/api-client';
+import { formatGrade, GRADES, HOLD_COLORS, today } from '@allez/core';
 import type { FormEvent } from 'react';
 import { useUser } from '../../auth/session';
 import { Dialog, ErrorNotice, Field, FormActions, Input, Select } from '../../components/ui';
-import { formatGrade, GRADES, HOLD_COLORS } from '../../lib/climbing';
-import { today } from '../../lib/dates';
 import { formOptional, formText } from '../../lib/forms';
 
 export function ProblemForm({

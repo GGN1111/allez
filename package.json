@@ -2,12 +2,25 @@
   "name": "allez-app",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "web"],
-  "engines": { "node": ">=24" },
+  "workspaces": [
+    "packages/*",
+    "web",
+    "mobile"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "generate": "npm run generate -w @allez/api-client",
     "dev:web": "npm run dev -w @allez/web",
     "build:web": "npm run build -w @allez/web",
-    "check": "npm run typecheck -w @allez/web && npm run lint -w @allez/web && npm test -w @allez/web"
+    "dev:mobile": "npm start -w @allez/mobile",
+    "check:web": "npm run typecheck -w @allez/web && npm run lint -w @allez/web && npm test -w @allez/web",
+    "check:mobile": "npm run typecheck -w @allez/mobile && npm run lint -w @allez/mobile && npm test -w @allez/mobile",
+    "check": "npm run check:web && npm run check:mobile"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

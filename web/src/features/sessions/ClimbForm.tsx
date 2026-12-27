@@ -6,9 +6,9 @@ import {
   useGetActiveProblems,
   useUpdateClimb,
 } from '@allez/api-client';
+import { formatGrade, GRADES, HOLD_COLORS, RESULT_LABELS } from '@allez/core';
 import { type FormEvent, useState } from 'react';
 import { Dialog, ErrorNotice, Field, FormActions, Input, Select, TextArea } from '../../components/ui';
-import { formatGrade, GRADES, HOLD_COLORS, RESULT_LABELS } from '../../lib/climbing';
 import { formOptional } from '../../lib/forms';
 
 export function ClimbForm({

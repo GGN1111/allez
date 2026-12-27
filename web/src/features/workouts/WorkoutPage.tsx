@@ -5,10 +5,10 @@ import {
   type WorkoutDetail,
   type WorkoutSetDto,
 } from '@allez/api-client';
+import { formatDate } from '@allez/core';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button, Card, ConfirmButton, Empty, Page, QueryView } from '../../components/ui';
-import { formatDate } from '../../lib/dates';
 import { SetForm } from './SetForm';
 import { WorkoutForm } from './WorkoutForm';
 

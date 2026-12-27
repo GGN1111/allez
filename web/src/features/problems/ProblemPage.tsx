@@ -1,10 +1,9 @@
 import { type ProblemDto, useGetProblemByCode, useGetProblemMedia, useReportMedia } from '@allez/api-client';
+import { formatDate, formatGrade } from '@allez/core';
 import { type FormEvent, useState } from 'react';
 import { useParams } from 'react-router';
 import { MEDIA_QUERY, MediaView } from '../../components/MediaView';
 import { Button, Dialog, Empty, ErrorNotice, Field, FormActions, GradeTag, Page, QueryView, TextArea } from '../../components/ui';
-import { formatGrade } from '../../lib/climbing';
-import { formatDate } from '../../lib/dates';
 import { formText } from '../../lib/forms';
 
 /** Where a scanned QR code leads. */

@@ -1,9 +1,8 @@
 import { type ClimbDto, type SessionDetail, useDeleteClimb, useDeleteSession, useGetSession } from '@allez/api-client';
+import { formatDate, RESULT_LABELS } from '@allez/core';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button, Card, ConfirmButton, Empty, GradeTag, Page, QueryView } from '../../components/ui';
-import { RESULT_LABELS } from '../../lib/climbing';
-import { formatDate } from '../../lib/dates';
 import { ClimbForm } from './ClimbForm';
 import { ClimbMedia } from './ClimbMedia';
 import { SessionForm } from './SessionForm';

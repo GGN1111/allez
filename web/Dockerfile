@@ -5,7 +5,8 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 COPY packages/ packages/
 COPY web/package.json web/
-RUN npm ci
+COPY mobile/package.json mobile/
+RUN npm ci --workspace @allez/web --workspace @allez/api-client
 COPY web/ web/
 ARG VITE_PUBLIC_URL
 RUN npm run build:web

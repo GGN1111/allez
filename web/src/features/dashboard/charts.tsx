@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import type { GradeSends, WeeklyVolume } from '@allez/api-client';
+import { formatDay, formatGrade } from '@allez/core';
 import {
   Bar,
   BarChart,
@@ -12,8 +13,6 @@ import {
   YAxis,
 } from 'recharts';
 import { Button, Card } from '../../components/ui';
-import { formatGrade } from '../../lib/climbing';
-import { formatDay } from '../../lib/dates';
 
 const AXIS = { fill: 'var(--muted)', fontSize: 13 };
 const GAP = 2;

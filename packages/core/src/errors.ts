@@ -9,7 +9,7 @@ export function errorMessages(error: unknown): string[] {
     if (error.status >= 500) return ['Something went wrong on the server. Try again in a moment.'];
     return [error.message];
   }
-  // fetch throws a TypeError when it gets no response at all.
-  if (error instanceof TypeError) return ['The server cannot be reached. Check your connection.'];
+  // Without any response, browsers throw a TypeError and Expo throws "fetch failed: …".
+  if (error instanceof TypeError || (error instanceof Error && error.message.startsWith('fetch failed'))) return ['The server cannot be reached. Check your connection.'];
   return [error instanceof Error ? error.message : 'Something went wrong.'];
 }

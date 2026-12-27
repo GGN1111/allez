@@ -1,9 +1,9 @@
 import { type ClimbDto, useDeleteMedia, useGetClimbMedia } from '@allez/api-client';
+import { formatPercent } from '@allez/core';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { MEDIA_QUERY, MediaView } from '../../components/MediaView';
 import { Button, Checkbox, ConfirmButton, ErrorNotice, Field, Input, QueryView } from '../../components/ui';
-import { formatPercent } from '../../lib/climbing';
 import { ACCEPTED_TYPES, checkFile, uploadMedia } from '../../lib/upload';
 
 export function ClimbMedia({ climb }: { climb: ClimbDto }) {

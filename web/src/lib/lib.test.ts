@@ -1,9 +1,7 @@
 import { ApiError } from '@allez/api-client';
+import { addDays, errorMessages, formatGrade, startOfWeek, toDateString, weeksAgo } from '@allez/core';
 import { describe, expect, it } from 'vitest';
 import { completePyramid } from '../features/dashboard/charts';
-import { formatGrade } from './climbing';
-import { addDays, startOfWeek, toDateString, weeksAgo } from './dates';
-import { errorMessages } from './errors';
 import { formNumber, formOptional } from './forms';
 import { checkFile } from './upload';
 

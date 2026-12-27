@@ -1,9 +1,9 @@
 import { useGetSessions } from '@allez/api-client';
+import { formatDate } from '@allez/core';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Button, Empty, GradeTag, Page, Pager, QueryView } from '../../components/ui';
-import { formatDate } from '../../lib/dates';
 import { SessionForm } from './SessionForm';
 
 export function SessionsPage() {

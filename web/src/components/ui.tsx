@@ -1,8 +1,7 @@
+import { errorMessages, formatGrade, holdColor } from '@allez/core';
 import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, type LinkProps } from 'react-router';
-import { formatGrade, holdColor } from '../lib/climbing';
-import { errorMessages } from '../lib/errors';
 
 const BUTTON = {
   primary: 'bg-brand text-white hover:brightness-110',

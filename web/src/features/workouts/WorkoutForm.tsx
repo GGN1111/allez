@@ -1,7 +1,7 @@
 import { useCreateWorkout, useUpdateWorkout, type WorkoutDetail } from '@allez/api-client';
+import { today } from '@allez/core';
 import type { FormEvent } from 'react';
 import { Dialog, ErrorNotice, Field, FormActions, Input, TextArea } from '../../components/ui';
-import { today } from '../../lib/dates';
 import { formOptional, formText } from '../../lib/forms';
 
 export function WorkoutForm({

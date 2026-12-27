@@ -1,8 +1,8 @@
 import { useAdminGetWalls, useGetActiveProblems } from '@allez/api-client';
+import { formatGrade, holdColor } from '@allez/core';
 import { QRCodeSVG } from 'qrcode.react';
 import { useParams, useSearchParams } from 'react-router';
 import { Button, Empty, Field, Page, QueryView, Select } from '../../components/ui';
-import { formatGrade, holdColor } from '../../lib/climbing';
 
 /** Labels outlive any one deployment, so production should set the address explicitly. */
 const PUBLIC_URL = import.meta.env['VITE_PUBLIC_URL'] ?? window.location.origin;
