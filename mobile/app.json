@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Allez!",
+    "slug": "allez",
+    "version": "1.0.0",
+    "scheme": "allez",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "com.ggn1111.allez", "supportsTablet": true },
+    "android": {
+      "package": "com.ggn1111.allez",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#2743c9" }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-background-task",
+      "expo-sqlite",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-splash-screen", { "image": "./assets/adaptive-icon.png", "imageWidth": 240, "backgroundColor": "#2743c9" }],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allez! uses the camera to scan the QR codes on boulder problems.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
