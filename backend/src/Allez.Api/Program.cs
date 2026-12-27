@@ -37,6 +37,7 @@ app.MapAuthEndpoints();
 app.MapProfileEndpoints();
 app.MapGymEndpoints();
 app.MapLogEndpoints();
+app.MapAnalyticsEndpoints();
 app.MapAdminEndpoints();
 
 await app.Services.InitializeDatabaseAsync(app.Configuration);

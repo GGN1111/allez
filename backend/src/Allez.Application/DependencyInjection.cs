@@ -1,3 +1,4 @@
+using Allez.Application.Analytics;
 using Allez.Application.Auth;
 using Allez.Application.Gyms;
 using Allez.Application.Logs;
@@ -19,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ChangeApplier>();
         services.AddScoped<LogService>();
         services.AddScoped<SyncService>();
+        services.AddScoped<AnalyticsService>();
         return services;
     }
 }
