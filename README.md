@@ -17,13 +17,23 @@ A bouldering and fitness progression tracker: an ASP.NET Core API, a React web a
 
 ## Screenshots
 
-| Dashboard | Session |
+### Web
+
+![Dashboard with the weekly streak, a wall of climbing sessions and workouts per week, and sends by grade](docs/screenshots/dashboard.jpg)
+
+| Climbing session | Workout |
 |---|---|
-| ![Dashboard with the weekly streak, send rate and a chart of sends by grade](docs/screenshots/dashboard.jpg) | ![One climbing session with its climbs, grades and attempts](docs/screenshots/session.jpg) |
+| ![One climbing session with its climbs, grades and attempts](docs/screenshots/session.jpg) | ![One workout with its sets and the plates for each weight](docs/screenshots/workout.jpg) |
 | **Problems by wall** | **Gym admin** |
 | ![Boulder problems of a gym, grouped by wall](docs/screenshots/problems.jpg) | ![Admin page to manage walls and problems and print QR labels](docs/screenshots/admin.jpg) |
 
-The web app with sample data.
+### Mobile
+
+| Home | Logging climbs | Logging sets |
+|---|---|---|
+| ![Home screen with this week's training, a button to start a session and recent sessions](docs/screenshots/mobile-climb.jpg) | ![Session screen with its climbs and one-tap buttons for flash, redpoint and project](docs/screenshots/mobile-session.jpg) | ![Workout screen with its sets, their plates and a form for the next set](docs/screenshots/mobile-workout.jpg) |
+
+All with sample data. The mobile screens are the app's own code, rendered in a browser at phone size.
 
 ## Architecture
 
