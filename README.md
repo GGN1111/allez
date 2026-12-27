@@ -2,7 +2,7 @@
 
 A bouldering and fitness progression tracker: an ASP.NET Core API, a React web app and an offline-first Expo mobile app.
 
-**Status:** the backend and web app are feature complete. The mobile app comes next.
+**Status:** the backend, web app and mobile app are feature complete.
 
 ## Run the backend
 
@@ -27,6 +27,19 @@ npm run dev:web
 
 Open <http://localhost:5173>. Register to use it as a climber, or sign in with the admin login from `.env` to manage gyms.
 
+## Run the mobile app
+
+You need [Expo Go](https://expo.dev/go) on a phone in the same network. Run the backend with `dotnet run` as above, then:
+
+```powershell
+npm install
+npm run dev:mobile
+```
+
+Scan the code in the terminal: with the Camera app on iOS, or inside Expo Go on Android. The dev server passes API calls on to your computer, so the phone needs no other setup. To use the API in Docker instead, run `$env:API_URL = "http://localhost:8080"` first.
+
+A release build talks to the API directly and needs its address in `EXPO_PUBLIC_API_URL`.
+
 ## Run everything in Docker
 
 ```powershell
@@ -39,7 +52,7 @@ Open <http://localhost:3000>. The API documentation is at <http://localhost:8080
 
 ```powershell
 dotnet test backend/Allez.sln
-npm run check    # web: types, lint and tests
+npm run check    # web and mobile: types, lint and tests
 ```
 
 Integration tests need the database and storage running. They use a temporary database and bucket, and delete both afterwards.
@@ -60,6 +73,15 @@ The mobile app creates ids on the device, saves locally, and sends its changes t
 - Each row is accepted or rejected on its own, and sending the same change twice is harmless.
 - Web edits use the same write path, so they reach the phone too.
 
+On the phone, screens read and write only the local SQLite database:
+
+- An edited row is marked as waiting. That mark is the queue, so ten offline edits of one climb send only the latest state.
+- It syncs at start, on return to the app, when the connection comes back, two seconds after an edit, on request, and from time to time in the background.
+- An entry the server refuses stays on the phone with the reason, until the user corrects or deletes it.
+- Each user has their own database file, so sharing a phone cannot mix up entries.
+- An expired sign-in does not stop logging. The user only has to sign in again to sync.
+- Gyms, problems and exercises are stored too, so scanning a label works without a signal.
+
 ## Web app
 
 React, TypeScript, Tailwind, TanStack Query and Recharts, in `web/src`:
@@ -76,6 +98,19 @@ React, TypeScript, Tailwind, TanStack Query and Recharts, in `web/src`:
 - Photos and videos go straight from the browser to storage.
 
 QR labels open `/p/{code}` on the address the web app is served from. For a real deployment, build the image with `--build-arg VITE_PUBLIC_URL=https://your-domain`, so labels printed from any address stay valid.
+
+## Mobile app
+
+React Native with Expo and Expo Router, in `mobile/src`:
+
+| Folder | Contents |
+|---|---|
+| `app` | Screens. The file names are the routes |
+| `db` | Local database and downloaded gym lists |
+| `sync` | Sync engine, its triggers and the background task |
+| `auth`, `components`, `lib` | Session, shared interface parts and helpers |
+
+`packages/core` holds what both apps share: grades, hold colours, dates and error messages.
 
 ## Backend structure
 
